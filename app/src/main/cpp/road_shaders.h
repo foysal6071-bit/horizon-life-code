@@ -121,6 +121,19 @@ void main(){
     tyreWater = smoothstep(0.54 - 0.07 * wheel, 0.61 - 0.07 * wheel, tyrePuddleNoise) * uWet
               * (1.0 - smoothstep(0.0, 0.5, edgeD) * 0.8) * (1.0 - smoothstep(60.0, 220.0, dist) * 0.6);
   }
+  // Also cover the explicit road puddle zones, not just rain-generated wet patches.
+  float zoneWater = 0.0;
+  for (int zi = 0; zi < 16; zi++){
+    if (zi >= uPzN) break;
+    vec4 pz = uPz[zi]; float tz = (vAux.x - pz.x) / (pz.y - pz.x);
+    if (tz > 0.0 && tz < 1.0){
+      float b = 0.5 - 0.5 * cos(6.2831853 * tz);
+      float wob = sin(0.55 * vAux.x + 6.1 * pz.z + 2.3 * u) * sin(0.31 * vAux.x - 3.7 * pz.z + 1.7 * u);
+      float q = b * (1.0 - 0.30 * abs(u) / hw) + 0.09 * wob;
+      zoneWater = max(zoneWater, smoothstep(0.16, 0.26, q));
+    }
+  }
+  tyreWater = max(tyreWater, zoneWater);
   float dryWheel = wheel * (1.0 - tyreWater), dryWheel2 = wheel2 * (1.0 - tyreWater);
   alb *= 1.0 - (0.15 + 0.12 * FH) * dryWheel - 0.06 * dryWheel2;                            // tyre / oil marks only on exposed asphalt
   {   // video look: cool dark-grey tarmac, long thin dark tyre lines running along the road, soft lighter dusty patches
