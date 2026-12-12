@@ -113,6 +113,27 @@ void main(){                                       // premultiplied alpha
 static std::vector<uint8_t> gSeaImgData; static std::vector<char> gSeaEtc2Data; static GLuint gSeaImg = 0; static const int SEA_IMG_N = 64;   // ETC2 RGB8 first; raw RGBA fallback
 static GLuint gSeaProg = 0, gSeaVao = 0, gSeaVbo = 0, gSeaTex = 0; static GLsizei gSeaN = 0; static GLint uS_VP, uS_Cam, uS_T, uS_Dep, uS_Box;
 
+// 7 m band of clear, rippled river-style water around the small island (drawn with the lake shader, on top of the sea)
+static BridgeGL::Gpu gRing;
+static void initIsleRing(){
+    const int SEG = 720; const double cx = (Terrain::GL_X0 + Terrain::GL_X1) * 0.5;
+    std::vector<float> v; std::vector<uint32_t> idx;
+    for (int i = 0; i <= SEG; i++){
+        const double a = 6.283185307179586 * (i % SEG) / SEG, ux = std::cos(a), uz = std::sin(a);
+        double lo = 0, hi = 1500;                                           // the shore along this direction
+        for (int k = 0; k < 40; k++){ const double m = (lo + hi) * 0.5; if (Terrain::glInset(cx + ux * m, uz * m) > 0) lo = m; else hi = m; }
+        const double x = cx + ux * lo, z = uz * lo;
+        double nx = Terrain::glInset(x - 3, z) - Terrain::glInset(x + 3, z), nz = Terrain::glInset(x, z - 3) - Terrain::glInset(x, z + 3);
+        const double l = std::hypot(nx, nz); if (l > 1e-6){ nx /= l; nz /= l; } else { nx = ux; nz = uz; }        // outward = out to sea
+        const double off[3] = {-1.0, 3.5, 7.0}; const float dep[3] = {0.15f, 1.4f, 0.05f};
+        for (int j = 0; j < 3; j++){ const float row[4] = {(float)(x + nx * off[j]), 0.06f, (float)(z + nz * off[j]), dep[j]}; v.insert(v.end(), row, row + 4); }
+    }
+    for (int i = 0; i < SEG; i++) for (int j = 0; j < 2; j++){
+        const uint32_t a = i * 3 + j, b = a + 3; const uint32_t q[6] = {a, b, a + 1, a + 1, b, b + 1}; idx.insert(idx.end(), q, q + 6); }
+    const int n[2] = {3, 1}, o[2] = {0, 12};
+    gRing = BridgeGL::upload(v.data(), v.size() * 4, idx, 16, n, o, 2);
+}
+
 static void initLake(){
     const bool hasLake = Terrain::gLake.on && !Terrain::LAKE_I.empty(), hasSea = !Terrain::SEA_POLY.empty() && !Terrain::SEA_TEX.empty();
     if (!hasLake && !hasSea) return;
@@ -127,6 +148,7 @@ static void initLake(){
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR); glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT); glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
     }
+    if (hasLake) initIsleRing();
     if (hasSea){
         gSeaProg = RoadGL::makeProg(SEA_VS, SEA_FS);
         gSeaImg = BridgeGL::texFromEtc2Rgb(gSeaEtc2Data);
@@ -167,6 +189,11 @@ static void drawLake(const float* VP, const float* eye, float t){
         glActiveTexture(GL_TEXTURE1); glBindTexture(GL_TEXTURE_2D, gSeaImg); glUniform1i(glGetUniformLocation(gSeaProg, "uImg"), 1); glActiveTexture(GL_TEXTURE0);
         WaterEnv::apply(gSeaProg);
         glBindVertexArray(gSeaVao); glDrawArrays(GL_TRIANGLE_STRIP, 0, gSeaN); glBindVertexArray(0);
+    }
+    if (gRing.count){                                                        // after the sea, so it lies on top of it
+        glUseProgram(gLakeProg); glUniformMatrix4fv(uL_VP, 1, GL_FALSE, VP); glUniform3fv(uL_Cam, 1, eye); glUniform1f(uL_T, t);
+        glActiveTexture(GL_TEXTURE0); glBindTexture(GL_TEXTURE_2D, gLakeSky); glUniform1i(uL_Sky, 0); WaterEnv::apply(gLakeProg);
+        BridgeGL::drawGpu(gRing);
     }
     glDepthMask(GL_TRUE); glDisable(GL_BLEND);
 }
