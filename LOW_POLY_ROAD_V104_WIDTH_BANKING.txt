@@ -1,0 +1,18 @@
+HorizonDrift GTR v104 - Low Poly road width and banking update
+
+Implemented in app/src/main/cpp/lowpoly_map.h:
+- Standard asphalt width is 12 m (6 m half-width).
+- Corner width expands smoothly according to curvature up to 16 m (8 m half-width).
+- Asphalt remains smooth dark charcoal; solid white edge lines and broken white centre line are retained.
+- Gravel runoff begins outside the variable road edge and continues toward the existing W-beam barrier.
+- Gentle visual banking is applied only to the road surface, capped at a small lateral slope. Vehicle physics remains on the existing flat-plane model.
+- Existing W-beam guardrail and collision boundary are retained.
+
+Not implemented in this update:
+- The centreline spline has not been redesigned to add new dedicated hairpin and S-bend sections. Existing track geometry is retained.
+- No true elevation / uphill / downhill physics was added; banking is visual only to avoid desynchronising the current flat-ground vehicle physics.
+
+Validation:
+- C++17 syntax-only check passed using temporary OpenGL declarations.
+- ZIP integrity check passed.
+- Full Android/NDK build was not run in this environment.

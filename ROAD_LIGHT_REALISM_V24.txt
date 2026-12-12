@@ -1,0 +1,20 @@
+Horizon Drift GTR - Road / Lighting realism update (v24)
+
+1. Dry-road baseline
+   - Rain-wet road OFF now uses a faint natural sheen (approximately 0.055..0.080 wetness), instead of the previous 0.60..0.85.
+   - This prevents the normal daytime road from looking permanently rain-soaked / overly glossy.
+   - Rain-wet road ON still targets full wetness and rain ripples.
+
+2. Smooth weather transitions
+   - Wetness now eases toward its target instead of jumping immediately when the setting changes.
+   - Rain ripple strength also fades in/out smoothly.
+
+3. Existing physically-inspired rendering retained
+   - Road shader retains multi-scale asphalt grain, cracks, wheel-polished paths, roughness,
+     Fresnel reflections, wet puddles, and sun glints.
+   - Existing time-of-day sun direction, real-time shadow map, ambient occlusion,
+     post-process colour grading, and low-beam headlights are preserved.
+
+Validation:
+   - Source-level checks and ZIP integrity only; Android APK build and device visual/FPS tests
+     require Android SDK/NDK and a target phone.

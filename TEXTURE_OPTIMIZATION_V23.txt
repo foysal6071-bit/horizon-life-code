@@ -1,0 +1,25 @@
+Horizon Drift - texture / memory optimization (based on v22)
+
+Changes
+1. Added ETC2 RGB8 versions of grass_det and sea_water. These materials only sample RGB; alpha is not used. The original RGBA assets remain as fallbacks.
+2. Added a validated ETC2 RGB8 upload path using the same 8-byte width/height + ETC2 4x4 block container format as sky_atlas.etc2. If upload fails, the raw source texture path is used.
+3. Added the .etc2 extension to Android's noCompress asset list so ETC2 data is not recompressed in the APK.
+4. Tree-card texture array resolution is now tiered: Low 256x256, Normal 384x384, High 512x512. At Normal, its full mipmapped GPU storage is about 18 MiB instead of about 32 MiB at 512x512 (approximately 44% less for this array).
+5. The original spruce/maple/rowan 512x512 source assets are released after the background thread finishes baking the tree-card array.
+6. The generic and valley grass textures now use RGB8 GPU storage because the terrain shaders only sample their RGB channels.
+7. Fixed the offline ETC2 encoder's decoder command-line argument check so the generated ETC2 assets can be verified with `etc1enc -d input.etc2 output.rgb`.
+
+ETC2 asset sizes
+- grass_det.rgba: 65,544 bytes; grass_det.etc2: 8,200 bytes.
+- sea_water.rgba: 16,384 bytes; sea_water.etc2: 2,056 bytes.
+
+Compatibility / quality notes
+- ETC2 RGB8 is a core OpenGL ES 3.0 format, matching the app's GLES 3 context.
+- The original raw grass/water assets are kept as fallbacks.
+- Alpha-bearing foliage cards, soil height texture, and road verge alpha remain RGBA to avoid damaging transparency or height data.
+- Normal tree cards are a little lower resolution than before; High remains unchanged and Low remains unchanged.
+
+Validation
+- ETC2 encoder compiled successfully.
+- Both ETC2 assets were decoded with the bundled decoder and compared against their RGB source images (grass: 27.62 dB PSNR; sea water: 35.46 dB PSNR).
+- Android Gradle/NDK build was not run in this environment: the ZIP contains no Gradle wrapper and this environment has no Android SDK/NDK configured.

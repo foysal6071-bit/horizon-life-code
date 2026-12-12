@@ -1,0 +1,55 @@
+Horizon Drift v94 - Low Poly map crash repair
+
+Changes made
+1. Moved Low Poly track mesh, grass, bird-buffer and sky-shader initialization into the native world-loading phase (nInit), before the game is marked ready.
+2. Restored the shared Horizon Valley world initialization for Low Poly startup as well. The user reports that the older combined Horizon Valley + Low Poly load took longer but ran correctly; the current optimized path skipped that shared initialization. Low Poly still renders its own map branch, while the shared world resources are initialized during loading.
+3. Kept a guarded fallback for cases where Low Poly is selected after the world has already been loaded. An allocation exception in that late path is caught inside the renderer instead of escaping the GLSurfaceView render callback and terminating the app.
+4. Disabled the Low Poly map's unused post-processing FBO, depth texture, shadow, TAAU and bloom allocations. The map is intentionally rendered directly to the screen, reducing GPU memory pressure on entry-level Android devices.
+5. Replaced two reverse-edge smoothstep expressions in the Low Poly sky shader with equivalent defined expressions.
+6. The Low Poly initialized flag is now set only after mesh, grass and bird resources have been created.
+
+Verification status
+- Source-level checks and change review completed.
+- This environment does not contain Android SDK/NDK or Gradle, and the project has no Gradle wrapper. Therefore an APK build and on-device runtime test could not be performed here.
+- This is a source-level compatibility repair based on the user's report of the previously working combined-load behavior. It has not been built or tested on the target phone in this environment; the extra Valley initialization will increase loading time and memory use, as in the earlier behavior.
+
+Straight Highway guardrail slide adjustment (v626):
+- Reduced steel-on-paint tangential friction in StraightMap::collide from 0.35 to 0.14.
+- Reduced continuous rail-rub drag from 6.0 to 2.5 m/s^2 equivalent in the Coulomb floor.
+- Preserved the corner-contact rigid-body impulses, soft W-beam restitution and impact yaw response; the car should slide along the rail more freely instead of sticking.
+- Source-only change; Android build and device validation still required.
+
+
+Low Poly woodland and low-end rendering pass (v95 source update):
+- Replaced the repeated round broadleaf tree row with sparse, static Birch, Cypress, Autumn Maple and Pine silhouettes built from the existing low-poly cone/blob primitives.
+- Added sparse Bush and Fern understory. No per-frame tree simulation, particles, alpha foliage, new textures, or extra render passes were introduced.
+- Moved the main tree row to at least 12 m beyond the guardrail and the understory to at least 8.5 m beyond it, preserving a clear near-road sight corridor.
+- Reduced tropical palm frequency and moved palms farther from the guardrail; the second palm row is farther out and less frequent.
+- Reduced grass tuft generation from five to three samples per road point per side and grass draw distance from 175 m to 125 m; map draw distance is 460 m.
+- All added woodland geometry is baked into the existing static chunk vertex buffers and uses existing frustum/distance culling.
+- Source-level change only. Android SDK/NDK and Gradle wrapper are not present here, so APK build and device FPS/thermal validation remain outstanding. Low-end performance is optimized by design, but cannot be guaranteed without testing on the target device.
+\n\nVersion 96 visual fix: Autumn Maple brown trunk now extends farther into the orange/gold canopy so the trunk and crown visibly connect. Static low-poly geometry only; no extra draw calls or per-frame cost.\n\n\nVersion 97: Added three small static low-poly creek crossings to the Low Poly map: timber plank bridges with simple handrails/supports, blue stream strips, compact waterfall faces/plunge pools and a few framing boulders. They are placed on outer verges beyond the guardrail, baked into existing chunk buffers, and use the existing shader/draw calls (no new textures, animation, or collision).\n\n\nVersion 98: Added eight sparse rustic wooden fence sections on selected open verges of the Low Poly map. Each uses three low-poly posts and two timber rails, placed about 19-22 m beyond the guardrail. Static geometry is baked into existing chunks; no collision, textures, animation, or extra draw calls.\n\n\nVersion 99: Added ten possible low-poly boulder clusters on selected open verges (only where the terrain strip is wide enough and outside the tropical zone). Each cluster contains one larger faceted boulder and one smaller companion, placed roughly 10-16 m beyond the guardrail. Static blob geometry in existing chunk buffers; no collision, textures, animation, or extra draw calls.\n
+
+Version 100: Added nine low-poly timber utility poles and three gently sagging overhead cables along selected outer verges. Geometry uses existing static chunk buffers and basic primitives; no textures, animation, collision, or separate draw pass added. The poles are skipped in tropical sections and where the outer verge is too narrow.
+
+
+v22 (Horizon Valley): back-face culling for the village buildings (chalets, church, restaurant, petrol station, pumps, bus stop, cabins).
+- village_mesh.h: quadN() and tri() now order the indices so the winding always agrees with the stored normal (checked with a g++ test on all 7 building meshes: 0 triangles disagree, was ~50 percent).
+- village_render.h: GL_CULL_FACE is enabled only for the instanced building draws (not the flat plaza, stone walls, wake, car park); disabled again right after.
+- village_render.h fragment shader: colour maths now mediump; world position, camera, hash and UVs stay highp.
+- car_render.h: at load time every material item is checked (winding vs normals); back-face culling is used only for items with 0 disagreeing triangles (GTR-R and Jaguar nearly all, R8 about half, low-poly R8 few). Wing, exhaust, housings and the cockpit pass are never culled.
+- Not done: texture compression (needs an ASTC/ETC2 encoder, not available offline), mediump for the ground / terrain / post shaders (world-space noise and depth reconstruction).
+- Source-only change, no Android build or device test was possible here.
+
+v22 texture memory:
+- assets/sky_atlas.etc2: the 3 x 2 sky atlas (5 cube faces + #5b7a96 filler, rows flipped like SkyGL::upload) pre-compressed to ETC2 RGB8 with proj/tools/etc1enc.cpp (own encoder; decode check PSNR 41.3 dB, visually identical). 1.0 MB on the GPU instead of 8 MB. Loaded by SkyGL::setCompressedAtlas(); if the asset is missing or glCompressedTexImage2D fails, the old JPEG path is used.
+- MainActivity.loadSky(): skips decoding the sky JPEGs when sky_atlas.etc2 exists, and never loads mtn_col.jpg / mtn_data.png: the flat photo mountains are disabled in the sky shader (uMtnAmt = 0, branch never runs), so those two 3072 x 256 RGBA textures (~6 MB) were pure waste.
+- Not compressed: tree card textures (alpha-tested, mip-mapped, need an alpha-aware encoder), runtime-generated tiles (asphalt, grass, soil). Source-only, no device test.
+
+v22 mediump (ground + post-process):
+- bridge_render.h TER_FS (main ground): the colour variables (col, gt, stone, dry, dmp, soil, sun / sky / gnd / amb, final c) are declared mediump. World position, noise coordinates, normals, distances and hashes stay highp (default precision of the shader is still highp), so there is no noise grain or tiling shimmer. If this shader fails to compile the existing TER_FS_SAFE fallback is used.
+- post.h final pass: the colour accumulator c and the bloom colour variables (a, b, bt, wide, glow) are mediump; uv, depth, shadow / world-position rebuild, AO, god rays, fog distance, film-grain hash and the RCAS sharpen maths stay highp. If the shader fails the game draws straight to the screen (existing fallback).
+- post.h bloom bright-pass shader: mediump colour maths, highp uv / offsets.
+- Not changed: lake / sea / river water shaders and terrain_render.h (world-space noise everywhere). No GLSL compiler was available here: bracket balance checked only; needs a device test.
+
+v22 mediump (water): water_glsl.h wSunCol / wGlint / wSky return mediump colours (ray and noise coordinates stay highp); river (bridge_render.h WAT_FS), lake and sea (terrain_render.h) colour variables (refl, body, c, mc, hzc, sky) are mediump. Positions, noise, depth and the fresnel / foam maths stay highp. No GLSL compiler here: needs a device test. Not done: tree card texture compression.

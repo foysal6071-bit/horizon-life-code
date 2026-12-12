@@ -1,0 +1,13 @@
+HORIZON DRIFT GTR — V25 RAIN WEATHER
+
+Changes
+- Added lightweight animated rain streaks using a single GLES 3 shader, one VAO and one small dynamic VBO.
+- The existing Settings > Graphics > Rain + wet road switch now drives both the existing gradual wet-road / puddle-ripple response and visible falling rain.
+- Rain renderer is initialized with the shared lobby graphics and is available on Horizon Valley, Straight Highway and Low Poly Racing.
+- Rain particle count scales with the existing quality level (72 / 132 / 220 streaks).
+- No texture assets, extra framebuffer, depth pre-pass, or per-particle draw calls are used.
+- Rain is composited before post-processing when enabled; it is also drawn when post-processing is disabled.
+
+Validation
+- Source integration and symbol references checked.
+- Android build/device FPS test not run: this environment has no configured Android SDK/NDK or Gradle installation.

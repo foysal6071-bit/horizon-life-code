@@ -1,0 +1,26 @@
+plugins { id 'com.android.application' }
+def runNo = (System.getenv('GITHUB_RUN_NUMBER') ?: '0') as int   // every CI build gets a higher versionCode, so it installs as an update
+android {
+    signingConfigs {
+        // one fixed key for every build: Android only accepts an update when the signature matches the installed app
+        main { storeFile file('horizondrift.keystore'); storePassword 'horizondrift'; keyAlias 'horizondrift'; keyPassword 'horizondrift' }
+    }
+    namespace 'com.sunny.car'
+    compileSdk 34
+    defaultConfig {
+        applicationId 'com.sunny.car'
+        minSdk 24
+        targetSdk 34
+        versionCode 133 + runNo
+        versionName "1.36.${runNo}"
+        ndk { abiFilters 'arm64-v8a', 'armeabi-v7a' }
+        externalNativeBuild { cmake { cppFlags '-std=c++17 -O3'; arguments '-DCMAKE_BUILD_TYPE=Release', '-DANDROID_STL=c++_static' } }
+    }
+    externalNativeBuild { cmake { path 'src/main/cpp/CMakeLists.txt' } }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+    buildTypes {
+        debug { signingConfig signingConfigs.main }
+        release { signingConfig signingConfigs.main; minifyEnabled false }
+    }
+    androidResources { noCompress 'bin', 'rgba', 'pcm', 'etc2' }
+}

@@ -1,0 +1,11 @@
+HorizonDrift GTR - Low Poly W-Beam Guardrail v102
+
+Changes:
+- Replaced the previous bulky solid barrier with a silver/grey corrugated W-beam-style metal rail on both road sides.
+- Rail top height is 0.80 m; the visible beam spans approximately 0.50-0.80 m.
+- Added slim galvanized steel posts at each road sample (approximately 4 m spacing on this 2 km loop), mounting brackets and paired visible fastener heads.
+- Rail segments follow the existing centerline tangent at each sample, preserving the curved road path.
+- Kept the collision boundary aligned with the rail inner face (BAR) and reduced tangential friction / yaw impulse and impact rebound so glancing contacts slide more readily instead of snagging.
+- Kept the existing chunked static mesh rendering approach; no textures, shadows, or per-frame rail updates were added.
+
+Build status: Android build was not run in this environment because the project has no Gradle wrapper and system Gradle is unavailable. Please treat this as source-updated, not build-verified.

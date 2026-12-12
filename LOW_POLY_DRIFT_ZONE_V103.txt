@@ -1,0 +1,16 @@
+HorizonDrift GTR - Low Poly Drift Zone & Corner Visibility v103
+
+Changes:
+- Expanded the shoulder between the 13 m asphalt road and the silver/grey W-beam guardrail to approximately 4 m of usable gravel runoff.
+- Kept the guardrail outside the runoff; its collision boundary follows the moved rail position through the existing BAR value.
+- Added corner-specific gravel aprons on the outside of bends, with subtle low-poly gravel flecks.
+- Added paired dark tyre marks through the selected drift corners.
+- Added advance triangular curve-warning signs before each detected corner run, with a direction arrow.
+- Added low-poly outer-corner rock formations, boulders and mountain shoulders beyond the guardrail.
+- Kept trees and bushes away from the inside of detected corners and moved outer-corner trees farther back to preserve sightlines.
+- All new geometry is static and baked into the existing chunk buffers; no extra texture, per-frame object update, or additional draw pass was added.
+
+Validation:
+- C++17 syntax-only check passed for lowpoly_map.h using a local OpenGL declaration stub.
+- Android Gradle build was not run: the project has no Gradle wrapper and system Gradle is unavailable in this environment.
+- This is source-updated and syntax-checked, not Android-build-verified.

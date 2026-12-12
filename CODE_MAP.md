@@ -1,0 +1,346 @@
+# CODE MAP
+AI: read this first. Open only the needed line range, never a whole large file.
+After edits, line numbers shift: search by name.
+
+## app/src/main/java/com/sunny/car/EngineSound.java (167 lines)
+- 40 CLASS EngineSound
+  - 43 start
+  - 45 stop: silence at once: the queued audio is dropped now, not after 
+  - 46 load
+  - 55 run
+  - 56 run
+## app/src/main/java/com/sunny/car/LanPlay.java (374 lines)
+- 8 CLASS LanPlay
+- 14 CLASS Player
+- 16 CLASS Near
+- 18 CLASS Chat
+- 19 CLASS Invite
+- 32 CLASS PoseSource
+- 35 CLASS PeerSink
+- 37 pushPeers
+- 44 pingMs
+- 48 socket
+- 50 LanPlay
+- 53 open
+- 54 open
+- 59 setName
+- 60 inRoom
+- 62 invite
+- 67 pendingInvite
+- 68 accept
+- 69 decline
+- 71 leave
+- 82 lastSeq
+- 83 addChat
+- 84 chatLog
+- 86 say
+- 94 setReady
+- 95 isReady
+- 97 canStart
+- 98 start
+- 99 setPose
+- 101 players
+- 103 nearby
+- 109 close
+- 115 CLASS VoiceSink
+- 117 sendBytes
+- 119 sendVoice
+- 128 voiceIn
+- 140 reset
+- 142 begin
+- 161 tick
+- 191 pingAll
+- 197 fast
+- 209 lost
+- 211 handle
+- 278 hex
+- 279 unhex
+- 280 hashOf
+- 282 setAvatar
+- 284 avatarOf
+- 285 avatarKey
+- 286 avatarChunks
+- 291 askAvatars: for every player whose picture I do not have yet: ask them d
+- 295 gotChunk
+- 307 byId
+- 308 copyPose
+- 309 rd: shorter numbers = smaller packets (position 1 cm, angles 0.0
+- 310 poseText
+- 311 readPose
+- 316 nameLen
+- 317 initial: first letter OR the whole first emoji
+- 318 clean
+- 319 now
+- 320 sendLater
+- 322 send
+- 324 broadcast
+- 343 ip4
+- 344 hintBroadcast
+- 351 sweep
+## app/src/main/java/com/sunny/car/MainActivity.java (3207 lines)
+- 41 CLASS MainActivity
+- 66 nInit
+- 67 nInitLobby: start-up: only the car + showroom (the lobby is ready in a m
+- 68 nSkip: auto-recovery: 1 = skip houses, 2 = skip waterfall / clouds 
+- 69 nLoadProgress: loading screen: 0..100, 100 = world ready, -1 = failed
+- 70 nResize
+- 71 nDraw
+- 72 nInput
+- 73 nNosLevel: N2O tank 0..1
+- 74 nPedals: analog pedals 0..1 (< 0 = plain on/off)
+- 75 nAssists: driver aids + pedal response
+- 76 nDriveCfg: drive options: assists, gearbox, road condition
+- 77 nShift: manual gearbox: +1 up, -1 down (one pulse)
+- 78 nTelemetry: development telemetry (18 values, see telemetryText)
+- 80 nRainRoad: wet reflective road with puddle ripples
+- 81 nTimeOfDay: time of day: 0 morning, 1 noon, 2 afternoon, 3 sunset, 4 dus
+- 82 nSpeed
+- 83 nDrift: drift score inputs: drift 0..1, km/h (signed), rear slip ang
+- 84 nSkyImg: sky pictures: 0..4 cube faces, 5 mountain colour, 6 mountain
+- 85 nSens: steering sensitivity (HTML steerSens, 0.6 ... 3, default 1.8
+- 86 nTeleport: map pin: go there (nearest road to the pin)
+- 87 nReset: HTML resetCar()
+- 88 nWheelMode: HTML Settings > Controls: buttons / wheel
+- 89 nWheelDown
+- 90 nWheelMove
+- 91 nWheelUp
+- 92 nWheelRot: wheel angle in degrees (+ = clockwise)
+- 93 nMapData: minimap: roads, river, track, lake, village  [kind, n, paylo
+- 94 nCamDrag: free camera: finger drag in pixels
+- 95 nCamRelease
+- 96 nCamMode: camera: 0 chase, 1 close chase, 2 bonnet, 3 cockpit, 4 dashb
+- 97 nCamGetMode
+- 98 nCamSet: camera settings (see applyCam)
+- 99 nShadows: settings: shadows on / off
+- 100 nTaau: settings: TAAU (temporal upscaling + anti-aliasing) on / off
+- 101 nBloom: settings: bloom (glow) fully on / off
+- 102 nSpeedFx: settings: motion blur, speed lines, speed FOV, drift shake
+- 103 nBackfire: settings: exhaust flames + pops
+- 104 nTraffic: settings: AI traffic on / off
+- 105 nGfx: settings: field of view + effects on/off
+- 106 nSuperSmooth: settings: Super smooth mode (trees only as 2D pictures, no g
+- 107 nViewDist: settings: world draw distance 0.4 .. 2 (houses, fences, boul
+- 108 nGrassOff: settings: 1 = all grass, flowers and tall grass switched off
+- 109 nGrassMode: settings: 0 mixed, 1 all grass 3D, 2 all grass 2D
+- 110 nSoilTex: soil texture strength from the quality preset, 0 .. 2
+- 111 nGrassDist: settings: grass / flower range, 0.1 .. 1
+- 112 nTexQ: texture quality: -1 follow preset, 0..2
+- 113 nQuality: settings: graphics quality 0 low / 1 normal / 2 high (draw d
+- 114 nTreeDist: settings: how far trees are drawn (far ones as 2D pictures)
+- 115 nCarColor: body paint colour (0xRRGGBB)
+- 116 nLobbyBg: showroom picture drawn behind the 3D car
+- 117 nPreMap: selected map, set BEFORE loading
+- 118 nRally: optional rally loop, read once when the world is built
+- 119 nDense: cherry trees, paddy, shops; read once when the world is buil
+- 120 nShore: rocks, reeds, sea foam; read once when the world is built
+- 121 nSnowIsle: snowy small island with a viaduct
+- 122 nMap: 0 Horizon Valley, 1 Straight Highway, 4 Low Poly Racing
+- 123 nCarModel: car model: 0 Audi R8, 1 Jaguar XKR GT2 (rebuilt on the GL th
+- 124 nWing: rear wing: 0 standard, 1 carbon, 2 body colour, 3 none
+- 125 nLobby: home lobby: the camera circles the car
+- 126 nPause: settings open = game paused
+- 127 nCamCfg: settings: free-camera options
+- 128 nSound: sound inputs (9): rpm, throttle, skid, km/h, brake, gear-cha
+- 129 nMapSatellite: satellite picture of the world
+- 130 nMapHeights
+- 131 nNetPose: local Wi-Fi play: my car (x, y, z, heading, pitch, speed m/s
+- 132 nRaceReset: friends race (Low Poly loop): 1 = new race, 0 = none
+- 133 nRace: race state: see race.h
+- 134 nPeers: friends' cars, 8 values each (see net_play.h)
+- 135 nPeerScreen: name tags: per friend id, screen x, screen y, distance (see 
+- 136 nNetSpawn: my place in the starting line
+- 137 nCarPose: minimap: car x, z, heading (rad)
+- 318 makeGl
+- 383 startGame: PLAY pressed: only now is the 3D view created and the world 
+- 398 activities: called every 100 ms
+- 410 startAdventure
+- 436 onWorldReady
+- 454 goFullscreen
+- 474 dp
+- 476 addCtl
+- 486 addShift
+- 495 CLASS ShiftBtn
+- 514 telemetryText
+- 520 addTop
+- 525 layoutTop: the round buttons sit right of the minimap (or at the corner
+- 536 CLASS Ctl
+  - 558 text
+- 605 CLASS IconBtn
+- 631 CLASS DriftView
+  - 645 setEnabled2
+  - 646 reset
+  - 648 start
+  - 650 tick
+  - 699 tier
+  - 700 al
+  - 701 fmt
+- 765 CLASS StraightHud
+  - 777 hpX
+  - 790 slX
+  - 795 cx
+  - 796 rel: 0 .. PERIOD: metres since the last zone start
+  - 798 tick
+  - 817 text
+- 862 CLASS SpeedView
+  - 868 disp
+  - 869 set
+- 920 CLASS BoolCb
+- 921 CLASS IntCb
+- 922 CLASS FloatCb
+- 923 CLASS Fmt
+- 928 applyTod
+- 937 showCamLabel
+- 950 applyCam
+- 955 gf
+- 956 gi
+- 957 gb
+- 958 pf
+- 959 pi
+- 960 pb
+- 980 dynRes
+- 994 autoStart
+- 997 autoApply
+- 1020 applyAll
+- 1022 applyRes
+- 1035 presetPrefs
+- 1046 recommendQuality
+- 1062 applyGfx: first start: pick the preset for this phone
+- 1065 applySound
+- 1066 applyHud
+- 1083 applyDrive
+- 1089 applyControl
+- 1095 setWheelMode: controls switch: buttons <-> steering wheel
+- 1102 CLASS Toggle
+- 1117 CLASS Slider
+- 1142 CLASS SvgView
+- 1148 tv
+- 1152 pill
+- 1155 divider
+- 1157 addRow
+- 1166 toggle
+- 1169 slider
+- 1175 seg
+- 1185 styleSeg
+- 1193 section
+- 1198 buildTab
+- 1292 resetSettings: only the settings: profile, coins, paint and stats are kept
+- 1297 openSettings
+- 1360 closeSettings
+- 1374 CLASS MiniMapView
+  - 1394 clampPan
+  - 1401 zoomBig
+  - 1409 stopFling
+  - 1447 bbY
+  - 1448 btnHit
+  - 1449 mapBtn
+  - 1456 roundBtn
+  - 1466 xbX
+  - 1467 xbY
+  - 1468 xHit
+  - 1469 closeMap
+  - 1472 pinCard
+  - 1504 pinAt
+  - 1512 pinTap
+  - 1515 drawPin
+  - 1527 applySize
+  - 1566 satellite
+  - 1574 bakeRoads
+  - 1591 bk
+  - 1592 buildSatellite
+  - 1599 saveMarks: v566: pins are kept when the game is closed
+  - 1602 loadMarks
+  - 1605 load
+  - 1627 tick
+  - 1634 line
+  - 1637 dots
+  - 1642 label
+  - 1652 legend
+- 1796 loadSky
+- 1820 buildLoading
+- 1893 popIn: fade the whole layer in, and let its card grow from 90% to 1
+- 1901 popOut: shrink a little + fade, then remove (a second tap while clos
+- 1910 animateBar: XP bar grows from empty to its value
+- 1917 CLASS LobbyFx
+  - 1928 streak: ph 0..1 = position of the sweep; outside 0..1 = pause
+- 1952 CLASS LobbyIcon
+- 2002 CLASS CarPreview
+  - 2005 setColor
+- 2023 lobbyPanel
+- 2034 mapOk: maps that can be driven: 0, 1 and 4 (Low Poly Racing)
+- 2035 mapChipText
+- 2036 lobbyText
+- 2039 paintDot
+- 2044 lobbyMaps
+- 2100 netIsBluetooth: true when the only local link is Bluetooth tethering
+- 2107 localWifiIp
+- 2118 ensureAvatarLoaded
+- 2130 peerAvatar
+- 2137 pickAvatar
+- 2145 setAvatarFrom
+- 2159 CLASS CropView
+  - 2167 scaleNow
+  - 2173 clamp: the photo must always cover the whole circle
+  - 2186 result: what is inside the circle, 96 x 96
+- 2191 showCropper
+- 2205 saveAvatar
+- 2215 clearAvatar
+- 2219 refreshAvatars
+- 2224 lobbyProfile
+- 2287 roomPut
+- 2289 CLASS RoomBtn
+  - 2305 style
+  - 2312 stylePrimary
+  - 2313 styleGreen
+  - 2314 styleChip
+  - 2315 styleMuted
+- 2318 panelOpen
+- 2319 panelShow
+- 2325 roomSide: player list opens beside the card
+- 2326 roomOval
+- 2331 lobbyRoom
+- 2478 toast
+- 2481 voiceInit
+- 2482 toggleMic
+- 2489 toggleSpk
+- 2495 voiceBtns
+- 2501 hudVoiceBtn
+- 2505 hudVoice
+- 2511 playerName
+- 2515 askName
+- 2585 cleanName
+- 2586 goOnline
+- 2600 bindSock: off the UI thread (it used to freeze the lobby while the rec
+- 2609 lanHints: read the Wi-Fi / hotspot addresses from Android itself and g
+- 2624 bindLanNet
+- 2641 goOffline
+- 2694 inviteFriend
+- 2702 watchLobby
+- 2726 startNetHud
+- 2787 ord
+- 2788 raceTime
+- 2789 raceHud
+- 2801 lobbyCar
+- 2886 lobbyInfo: small info card for Garage / Stats / Achievements / Shop
+- 2902 lobbyPaint
+- 2957 lobbyWing
+- 2982 CLASS PlayBtn
+- 3020 showGarage
+- 3170 restartApp
+- 3178 keyBit
+## app/src/main/java/com/sunny/car/SvgIcon.java (113 lines)
+- 40 CLASS SvgIcon
+  - 57 draw
+  - 71 parse
+  - 97 f
+  - 100 arc
+## app/src/main/java/com/sunny/car/VoiceChat.java (126 lines)
+- 17 CLASS VoiceChat
+- 32 enc
+- 38 speaking
+- 39 selfSpeaking
+- 43 setMic
+- 52 open
+- 66 capture
+- 93 ensurePlayback
+- 97 play
+- 124 release

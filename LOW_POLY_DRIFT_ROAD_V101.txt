@@ -1,0 +1,7 @@
+Low Poly Racing road update (v101)
+- Asphalt width changed from 10 m to 13 m (6.5 m half-width).
+- Asphalt base colour changed to dark charcoal grey with subtle per-segment tone variation.
+- Replaced alternating red/white kerb paint and yellow centre dashes with continuous white edge lines and broken white centre markings.
+- Guardrail offset/collision continues to derive from HW/KERB/BAR, so the wider road retains its roadside safety margin.
+- Existing 500-point closed loop, chunked static mesh and low-poly rendering path retained for low-end performance.
+Build note: Android build was not run in this environment because the project archive has no Gradle wrapper and no system Gradle executable.
