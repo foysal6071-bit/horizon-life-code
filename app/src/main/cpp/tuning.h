@@ -31,20 +31,20 @@ namespace Tune {
     static double escStrength   = 0.60;      // 0..1: yaw damping of the stability control once the slip angle is large
     static double escStart      = 0.70;      // body slip angle (rad) where ESC starts to act (drift angles below this are never touched)
     static double rearDriveLoad = 1.0;       // how much of the drive force counts against the rear friction circle (1.0 = full power oversteer, 0.8 = grippy)
-    static double counterSteer  = 0.80;      // electronic counter-steer in a slide (0 = none, 1 = strong)
-    static double driftHold     = 0.92;      // drift assist: share of the rear grip that throttle takes away while sliding (0 = none)
+    static double counterSteer  = 0.62;      // electronic counter-steer in a slide (0 = none, 1 = strong)
+    static double driftHold     = 0.68;      // drift assist: share of the rear grip that throttle takes away while sliding (0 = none)
     static double driftAssistK  = 1.0;       // extra counter-steer gain with the drift assist on
     static double steerAssistStart = 0.16;   // front slip angle (rad) where the steering assist starts to take lock off
     // ---- CarX Street style drift model (car_core.h, 'carx' block) ----
     static bool   carx            = true;    // arcade-sim drift: auto counter-steer (front wheels follow the velocity), throttle-controlled slide angle, easy initiation, calm transitions
-    static double carxCounter     = 0.97;    // 0..1: how closely the front wheels follow the direction of travel in a slide (1 = perfect auto counter-steer)
-    static double carxSteerLock   = 0.32;    // rad: extra lock the player adds on top of the auto counter-steer at full input (steer INTO the turn = tighter / more angle)
-    static double carxAngleBase   = 0.30;    // rad: slide angle held with a light throttle (~17 deg)
-    static double carxAngleThr    = 0.40;    // rad: extra slide angle at full throttle (-> ~46 deg)
-    static double carxAngleK      = 8.0;     // rad/s^2 of yaw acceleration per rad of angle error (the 'angle hold' of the throttle)
-    static double carxYawDamp     = 3.0;     // 1/s: damps the quick yaw wobble of a slide (no pendulum swing)
-    static double carxPower       = 0.80;    // 0..1: how much a throttle stab + steering breaks the rear loose (power-over / clutch kick)
-    static double carxKeepSpeed   = 1.5;     // m/s^2: extra push that keeps the speed up in a drift (drift never bogs down)
+    static double carxCounter     = 0.42;    // 0..1: how closely the front wheels follow the direction of travel in a slide (1 = perfect auto counter-steer)
+    static double carxSteerLock   = 0.46;    // rad: extra lock the player adds on top of the auto counter-steer at full input (steer INTO the turn = tighter / more angle)
+    static double carxAngleBase   = 0.18;    // rad: slide angle held with a light throttle (~17 deg)
+    static double carxAngleThr    = 0.30;    // rad: extra slide angle at full throttle (-> ~46 deg)
+    static double carxAngleK      = 4.8;     // rad/s^2 of yaw acceleration per rad of angle error (the 'angle hold' of the throttle)
+    static double carxYawDamp     = 1.35;     // 1/s: damps the quick yaw wobble of a slide (no pendulum swing)
+    static double carxPower       = 0.58;    // 0..1: how much a throttle stab + steering breaks the rear loose (power-over / clutch kick)
+    static double carxKeepSpeed   = 0.25;     // m/s^2: extra push that keeps the speed up in a drift (drift never bogs down)
     // ---- N2O / nitrous boost (hold the N2O button / Shift) ----
     static double nosPower   = 0.65;         // extra drive force at full boost (0.65 = +65 %)
     static double nosTopGain = 0.08;         // top speed limit rises by this share while boosting
