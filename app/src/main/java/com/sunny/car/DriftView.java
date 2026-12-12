@@ -60,7 +60,7 @@ import javax.microedition.khronos.opengles.GL10;
             final long now = System.nanoTime();
             float dt = lastNs == 0 ? 0f : (now - lastNs) / 1e9f; lastNs = now;
             if (dt > 0.1f) dt = 0.1f;
-            if (settingsLayer != null || !enabled) return;                      // settings open = game paused
+            if (((MainActivity) getContext()).settingsLayer != null || !enabled) return;                      // settings open = game paused
             ((MainActivity) getContext()).nDrift(in);
             final float kmh = in[1], ang = in[2], absA = Math.abs(ang);
             angle = absA;

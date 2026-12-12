@@ -1222,8 +1222,8 @@ public class MainActivity extends Activity {
         final FrameLayout page = new FrameLayout(this); layer.addView(page, new FrameLayout.LayoutParams((int) (800 * dn), (int) (360 * dn), Gravity.CENTER));
         TextView t = lobbyText("ADJUST PHOTO", 15, Color.WHITE, true); t.setLetterSpacing(0.08f); t.setShadowLayer(0, 0, 0, 0); roomPut(page, t, dn, 40, 22, 300, 24);
         TextView h = lobbyText("Drag and pinch to fit it inside the circle", 11, 0xFFB8C2D2, false); h.setShadowLayer(0, 0, 0, 0); roomPut(page, h, dn, 40, 48, 320, 16);
-        RoomBtn cancel = new RoomBtn(dn, 14, R.drawable.ic_room_close, 18, "CANCEL", 15); cancel.styleChip(); roomPut(page, cancel, dn, 612, 196, 168, 54);
-        RoomBtn done = new RoomBtn(dn, 14, R.drawable.ic_room_check, 20, "DONE", 17); done.styleGreen(); roomPut(page, done, dn, 612, 258, 168, 54);
+        RoomBtn cancel = new RoomBtn(MainActivity.this, dn, 14, R.drawable.ic_room_close, 18, "CANCEL", 15); cancel.styleChip(); roomPut(page, cancel, dn, 612, 196, 168, 54);
+        RoomBtn done = new RoomBtn(MainActivity.this, dn, 14, R.drawable.ic_room_check, 20, "DONE", 17); done.styleGreen(); roomPut(page, done, dn, 612, 258, 168, 54);
         cancel.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { g.removeView(layer); } });
         done.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { Bitmap out = cv.result(); g.removeView(layer); saveAvatar(out); } });
         g.addView(layer, new FrameLayout.LayoutParams(-1, -1));
@@ -1262,12 +1262,12 @@ public class MainActivity extends Activity {
         roomPut(page, avFl, dn, 97, 44, 136, 136); avFl.setClickable(true);
         View.OnClickListener pick = new View.OnClickListener() { public void onClick(View v) { pickAvatar(); } };
         avFl.setOnClickListener(pick);
-        RoomBtn pen = new RoomBtn(dn, 18, R.drawable.ic_room_edit, 17, "", 12); pen.style(0xFF1E232D, 0xFF171B24, 0x55FFFFFF, Color.WHITE, 1f); roomPut(page, pen, dn, 196, 146, 36, 36); pen.setOnClickListener(pick);
+        RoomBtn pen = new RoomBtn(MainActivity.this, dn, 18, R.drawable.ic_room_edit, 17, "", 12); pen.style(0xFF1E232D, 0xFF171B24, 0x55FFFFFF, Color.WHITE, 1f); roomPut(page, pen, dn, 196, 146, 36, 36); pen.setOnClickListener(pick);
         TextView name = lobbyText(nm, 22, Color.WHITE, true); name.setGravity(Gravity.CENTER); name.setShadowLayer(0, 0, 0, 0); name.setSingleLine(true); roomPut(page, name, dn, 50, 190, 230, 30);
         profName = name; profInitial = ini;
         View.OnClickListener rename = new View.OnClickListener() { public void onClick(View v) { askName(false); } };
         name.setClickable(true); name.setOnClickListener(rename);
-        RoomBtn namePen = new RoomBtn(dn, 14, R.drawable.ic_room_edit, 14, "", 12); namePen.styleChip(); roomPut(page, namePen, dn, 250, 30, 32, 30); namePen.setOnClickListener(rename);
+        RoomBtn namePen = new RoomBtn(MainActivity.this, dn, 14, R.drawable.ic_room_edit, 14, "", 12); namePen.styleChip(); roomPut(page, namePen, dn, 250, 30, 32, 30); namePen.setOnClickListener(rename);
         final int lvl = sp.getInt("player_lvl", 1), xp = Math.max(0, Math.min(100, sp.getInt("player_xp", 0)));
         TextView lv = lobbyText("LEVEL " + lvl, 11, MUTED, false); lv.setLetterSpacing(0.1f); lv.setGravity(Gravity.CENTER); lv.setShadowLayer(0, 0, 0, 0); roomPut(page, lv, dn, 40, 222, 250, 16);
         final float[] xpAnim = {0f}; final View bar = new View(this) { final Paint bp = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -1276,8 +1276,8 @@ public class MainActivity extends Activity {
         roomPut(page, bar, dn, 62, 246, 206, 8); animateBar(bar, xpAnim, Math.min(1f, xp / 100f), 250);
         TextView xl = lobbyText("XP", 10, MUTED, false); xl.setShadowLayer(0, 0, 0, 0); roomPut(page, xl, dn, 62, 258, 60, 14);
         TextView xr = lobbyText(xp + " / 100", 10, MUTED, false); xr.setShadowLayer(0, 0, 0, 0); xr.setGravity(Gravity.END); roomPut(page, xr, dn, 168, 258, 100, 14);
-        final RoomBtn change = new RoomBtn(dn, 12, R.drawable.ic_room_edit, 15, "CHANGE PHOTO", 12); change.styleChip(); roomPut(page, change, dn, 62, 290, 206, 34); change.setOnClickListener(pick);
-        final RoomBtn remove = new RoomBtn(dn, 12, R.drawable.ic_room_close, 14, "", 12); remove.styleChip(); roomPut(page, remove, dn, 230, 290, 38, 34); remove.setVisibility(View.GONE);
+        final RoomBtn change = new RoomBtn(MainActivity.this, dn, 12, R.drawable.ic_room_edit, 15, "CHANGE PHOTO", 12); change.styleChip(); roomPut(page, change, dn, 62, 290, 206, 34); change.setOnClickListener(pick);
+        final RoomBtn remove = new RoomBtn(MainActivity.this, dn, 12, R.drawable.ic_room_close, 14, "", 12); remove.styleChip(); roomPut(page, remove, dn, 230, 290, 38, 34); remove.setVisibility(View.GONE);
         remove.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { clearAvatar(); } });
         // ---- right: numbers + achievements ----
         TextView ph = lobbyText("PROFILE", 14, Color.WHITE, true); ph.setLetterSpacing(0.08f); ph.setShadowLayer(0, 0, 0, 0); ph.setGravity(Gravity.CENTER_VERTICAL); roomPut(page, ph, dn, 330, 36, 200, 24);
@@ -1300,7 +1300,7 @@ public class MainActivity extends Activity {
         }
         TextView ac = lobbyText(done + " / 3", 11, MUTED, false); ac.setShadowLayer(0, 0, 0, 0); ac.setGravity(Gravity.END); roomPut(page, ac, dn, 630, 146, 72, 16);
         // ---- close ----
-        RoomBtn x = new RoomBtn(dn, 12, R.drawable.ic_room_close, 18, "", 12); x.styleChip(); roomPut(page, x, dn, 742, 10, 40, 40);
+        RoomBtn x = new RoomBtn(MainActivity.this, dn, 12, R.drawable.ic_room_close, 18, "", 12); x.styleChip(); roomPut(page, x, dn, 742, 10, 40, 40);
         x.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { profRefresh = null; popOut(g, layer); } });
         profRefresh = new Runnable() { public void run() {
             boolean has = myAvatarBmp != null; if (has) pic.setImageBitmap(myAvatarBmp); pic.setVisibility(has ? View.VISIBLE : View.GONE); ini.setVisibility(has ? View.GONE : View.VISIBLE);
@@ -1355,21 +1355,21 @@ public class MainActivity extends Activity {
         }
         final TextView note = lobbyText("", 11, MUTED, false); note.setGravity(Gravity.CENTER); note.setShadowLayer(0, 0, 0, 0); roomPut(box, note, dn, 0, 246, 430, 16);
         // ---- close ----
-        RoomBtn x = new RoomBtn(dn, 12, R.drawable.ic_room_close, 18, "", 12); x.styleChip(); roomPut(page, x, dn, 742, 27, 38, 38);   // right edge lines up with the chat panel, centred on the title row
+        RoomBtn x = new RoomBtn(MainActivity.this, dn, 12, R.drawable.ic_room_close, 18, "", 12); x.styleChip(); roomPut(page, x, dn, 742, 27, 38, 38);   // right edge lines up with the chat panel, centred on the title row
         x.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { if (lan != null) lan.leave(); popOut(g, layer); } });
         // ---- invite + start / ready ----
-        final RoomBtn plus = new RoomBtn(dn, 12, R.drawable.ic_room_invite, 20, "INVITE", 15); plus.stylePrimary(); roomPut(box, plus, dn, 22, 270, 187, 38);   // Invite bottom left, Start bottom right, inside the card
-        final RoomBtn go = new RoomBtn(dn, 12, R.drawable.ic_room_play, 18, "START", 15); roomPut(box, go, dn, 221, 270, 187, 38);
+        final RoomBtn plus = new RoomBtn(MainActivity.this, dn, 12, R.drawable.ic_room_invite, 20, "INVITE", 15); plus.stylePrimary(); roomPut(box, plus, dn, 22, 270, 187, 38);   // Invite bottom left, Start bottom right, inside the card
+        final RoomBtn go = new RoomBtn(MainActivity.this, dn, 12, R.drawable.ic_room_play, 18, "START", 15); roomPut(box, go, dn, 221, 270, 187, 38);
         // ---- room chat (right of the card; the player list slides over it) ----
         final FrameLayout chatBox = new FrameLayout(this); GradientDrawable cbg = lobbyPanel(dn, 0xFA1E232D, 0xFA171B24, 18); cbg.setStroke(Math.max(1, (int) dn), 0x33FFFFFF); chatBox.setBackground(cbg); chatBox.setClickable(true); roomPut(page, chatBox, dn, 500, 66, 280, 274); chatBox.setVisibility(View.GONE);   // closed until the chat button is tapped
         TextView cth = lobbyText("ROOM CHAT", 13, Color.WHITE, true); cth.setLetterSpacing(0.08f); cth.setShadowLayer(0, 0, 0, 0); cth.setGravity(Gravity.CENTER_VERTICAL); roomPut(chatBox, cth, dn, 18, 12, 150, 32);
         View cdiv = new View(this); cdiv.setBackgroundColor(0x1AFFFFFF); roomPut(chatBox, cdiv, dn, 14, 54, 252, 1);
-        final RoomBtn chatX = new RoomBtn(dn, 10, R.drawable.ic_room_close, 14, "", 12); chatX.styleChip(); roomPut(chatBox, chatX, dn, 234, 12, 32, 32);
+        final RoomBtn chatX = new RoomBtn(MainActivity.this, dn, 10, R.drawable.ic_room_close, 14, "", 12); chatX.styleChip(); roomPut(chatBox, chatX, dn, 234, 12, 32, 32);
         final ScrollView chatSc = new ScrollView(this); chatSc.setVerticalScrollBarEnabled(false); chatSc.setOverScrollMode(View.OVER_SCROLL_NEVER); final LinearLayout chatList = new LinearLayout(this); chatList.setOrientation(LinearLayout.VERTICAL); chatList.setPadding((int) (4 * dn), (int) (4 * dn), (int) (4 * dn), 0); chatSc.addView(chatList); roomPut(chatBox, chatSc, dn, 10, 62, 260, 164);
         final android.widget.EditText chatIn = new android.widget.EditText(this); chatIn.setHint("Message"); chatIn.setHintTextColor(MUTED); chatIn.setTextColor(Color.WHITE); chatIn.setTextSize(12f * lobbyScale); chatIn.setTypeface(Typeface.create("sans-serif-condensed", Typeface.NORMAL)); chatIn.setSingleLine(true);
         chatIn.setFilters(new android.text.InputFilter[]{new android.text.InputFilter.LengthFilter(120)}); chatIn.setImeOptions(android.view.inputmethod.EditorInfo.IME_ACTION_SEND | android.view.inputmethod.EditorInfo.IME_FLAG_NO_EXTRACT_UI);
         chatIn.setBackground(lobbyPanel(dn, 0x14FFFFFF, 0x14FFFFFF, 12)); chatIn.setPadding((int) (12 * dn), 0, (int) (12 * dn), 0); roomPut(chatBox, chatIn, dn, 10, 232, 204, 34);
-        final RoomBtn chatSend = new RoomBtn(dn, 12, R.drawable.ic_room_send, 18, "", 12); chatSend.stylePrimary(); roomPut(chatBox, chatSend, dn, 220, 232, 50, 34);
+        final RoomBtn chatSend = new RoomBtn(MainActivity.this, dn, 12, R.drawable.ic_room_send, 18, "", 12); chatSend.stylePrimary(); roomPut(chatBox, chatSend, dn, 220, 232, 50, 34);
         final Runnable sendChat = new Runnable() { public void run() { String t = chatIn.getText().toString().trim(); if (t.length() == 0 || lan == null) return; if (!lan.inRoom()) { toast("Invite a friend first"); return; } lan.say(t); chatIn.setText(""); } };
         chatSend.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { sendChat.run(); } });
         chatIn.setOnEditorActionListener(new TextView.OnEditorActionListener() { public boolean onEditorAction(TextView v, int a, KeyEvent e) { if (a == android.view.inputmethod.EditorInfo.IME_ACTION_SEND) { sendChat.run(); return true; } return false; } });
@@ -1378,13 +1378,13 @@ public class MainActivity extends Activity {
         final FrameLayout side = new FrameLayout(this); GradientDrawable sb = lobbyPanel(dn, 0xFA1E232D, 0xFA171B24, 18); sb.setStroke(Math.max(1, (int) dn), 0x33FFFFFF); side.setBackground(sb); side.setClickable(true); side.setVisibility(View.GONE);
         roomPut(page, side, dn, 500, 66, 280, 274);
         TextView ph = lobbyText("NEARBY PLAYERS", 13, Color.WHITE, true); ph.setLetterSpacing(0.08f); ph.setShadowLayer(0, 0, 0, 0); ph.setGravity(Gravity.CENTER_VERTICAL); roomPut(side, ph, dn, 18, 12, 150, 32);
-        RoomBtn sx = new RoomBtn(dn, 10, R.drawable.ic_room_close, 14, "", 12); sx.styleChip(); roomPut(side, sx, dn, 234, 12, 32, 32);
+        RoomBtn sx = new RoomBtn(MainActivity.this, dn, 10, R.drawable.ic_room_close, 14, "", 12); sx.styleChip(); roomPut(side, sx, dn, 234, 12, 32, 32);
         View sdiv = new View(this); sdiv.setBackgroundColor(0x1AFFFFFF); roomPut(side, sdiv, dn, 14, 54, 252, 1);
         ScrollView sc = new ScrollView(this); sc.setVerticalScrollBarEnabled(false); sc.setOverScrollMode(View.OVER_SCROLL_NEVER); final LinearLayout list = new LinearLayout(this); list.setOrientation(LinearLayout.VERTICAL); sc.addView(list); roomPut(side, sc, dn, 10, 62, 260, 204);
         // ---- chat button (top right, left of close): opens / closes the chat; red dot = unread message ----
-        final RoomBtn chatBtn = new RoomBtn(dn, 12, R.drawable.ic_room_chat, 18, "", 12); chatBtn.styleChip(); roomPut(page, chatBtn, dn, 696, 27, 38, 38);
-        final RoomBtn micBtn = new RoomBtn(dn, 12, 0, 0, "\uD83C\uDFA4", 15); micBtn.styleMuted(); roomPut(page, micBtn, dn, 652, 27, 38, 38);       // voice chat: microphone
-        final RoomBtn spkBtn = new RoomBtn(dn, 12, 0, 0, "\uD83D\uDD0A", 15); spkBtn.styleChip(); roomPut(page, spkBtn, dn, 608, 27, 38, 38);       // voice chat: hear / mute the friends
+        final RoomBtn chatBtn = new RoomBtn(MainActivity.this, dn, 12, R.drawable.ic_room_chat, 18, "", 12); chatBtn.styleChip(); roomPut(page, chatBtn, dn, 696, 27, 38, 38);
+        final RoomBtn micBtn = new RoomBtn(MainActivity.this, dn, 12, 0, 0, "\uD83C\uDFA4", 15); micBtn.styleMuted(); roomPut(page, micBtn, dn, 652, 27, 38, 38);       // voice chat: microphone
+        final RoomBtn spkBtn = new RoomBtn(MainActivity.this, dn, 12, 0, 0, "\uD83D\uDD0A", 15); spkBtn.styleChip(); roomPut(page, spkBtn, dn, 608, 27, 38, 38);       // voice chat: hear / mute the friends
         micBtn.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { toggleMic(); } });
         spkBtn.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { toggleSpk(); } });
         final View chatDot = new View(this); GradientDrawable cdd = new GradientDrawable(); cdd.setShape(GradientDrawable.OVAL); cdd.setColor(0xFFEF4444); cdd.setStroke(Math.max(1, (int) (1.5f * dn)), 0xFF171B23); chatDot.setBackground(cdd); chatDot.setVisibility(View.GONE); roomPut(page, chatDot, dn, 724, 24, 12, 12);
@@ -1460,7 +1460,7 @@ public class MainActivity extends Activity {
                         Bitmap pb = peerAvatar(q.id); if (pb != null) { android.widget.ImageView pi = circleImg(pb); row.removeView(dot); row.addView(pi, 0, new LinearLayout.LayoutParams((int) (36 * dn), (int) (36 * dn))); }
                         TextView name = lobbyText(q.name, 12, Color.WHITE, true); name.setShadowLayer(0, 0, 0, 0); name.setSingleLine(true); name.setPadding((int) (9 * dn), 0, (int) (4 * dn), 0); row.addView(name, new LinearLayout.LayoutParams(0, -2, 1f));
                         boolean free = !q.busy && !q.invited;
-                        if (free) { RoomBtn add = new RoomBtn(dn, 17, R.drawable.ic_room_invite, 18, "", 12); add.stylePrimary(); row.addView(add, new LinearLayout.LayoutParams((int) (34 * dn), (int) (34 * dn)));
+                        if (free) { RoomBtn add = new RoomBtn(MainActivity.this, dn, 17, R.drawable.ic_room_invite, 18, "", 12); add.stylePrimary(); row.addView(add, new LinearLayout.LayoutParams((int) (34 * dn), (int) (34 * dn)));
                             add.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { inviteFriend(q); } }); }
                         else { TextView st = lobbyText(q.busy ? "In a room" : "Invited", 10, q.busy ? MUTED : GREEN, true); st.setShadowLayer(0, 0, 0, 0); st.setGravity(Gravity.CENTER); st.setPadding((int) (9 * dn), (int) (5 * dn), (int) (9 * dn), (int) (5 * dn)); st.setBackground(lobbyPanel(dn, 0x1AFFFFFF, 0x1AFFFFFF, 10)); row.addView(st, new LinearLayout.LayoutParams(-2, -2)); }
                         LinearLayout.LayoutParams rp = new LinearLayout.LayoutParams(-1, -2); rp.bottomMargin = (int) (8 * dn); list.addView(row, rp);
@@ -1668,8 +1668,8 @@ public class MainActivity extends Activity {
         TextView sub = lobbyText("invited you to race together", 11, MUTED, false); sub.setShadowLayer(0, 0, 0, 0); col.addView(sub);
         FrameLayout.LayoutParams clp = new FrameLayout.LayoutParams(-1, -2); clp.leftMargin = (int) (90 * dn); clp.rightMargin = (int) (16 * dn); clp.topMargin = (int) (22 * dn); card.addView(col, clp);
         // buttons
-        RoomBtn decline = new RoomBtn(dn, 12, R.drawable.ic_room_close, 14, "DECLINE", 12); decline.styleChip();
-        RoomBtn join = new RoomBtn(dn, 12, R.drawable.ic_room_check, 16, "JOIN", 13); join.styleGreen();
+        RoomBtn decline = new RoomBtn(MainActivity.this, dn, 12, R.drawable.ic_room_close, 14, "DECLINE", 12); decline.styleChip();
+        RoomBtn join = new RoomBtn(MainActivity.this, dn, 12, R.drawable.ic_room_check, 16, "JOIN", 13); join.styleGreen();
         FrameLayout.LayoutParams dlp = new FrameLayout.LayoutParams((int) (118 * dn), (int) (38 * dn)); dlp.leftMargin = (int) (18 * dn); dlp.topMargin = (int) (96 * dn); card.addView(decline, dlp);
         FrameLayout.LayoutParams jlp = new FrameLayout.LayoutParams((int) (150 * dn), (int) (38 * dn)); jlp.leftMargin = (int) (146 * dn); jlp.topMargin = (int) (96 * dn); card.addView(join, jlp);
         decline.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { inviteBox = null; dlg.dismiss(); p.decline(in); } });

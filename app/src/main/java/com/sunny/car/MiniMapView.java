@@ -142,16 +142,16 @@ import javax.microedition.khronos.opengles.GL10;
             String dist = m >= 1000 ? String.format(java.util.Locale.US, "%.1f km", m / 1000f) : m + " m";
             String[] cp = {"N", "NE", "E", "SE", "S", "SW", "W", "NW"};   // world +Z = north; the map is drawn mirrored in x (screen right = world -X), so east = -X
             String dir = cp[((int) Math.round(Math.atan2(-dx, dz) / (Math.PI / 4)) + 8) % 8];
-            final android.app.Dialog dlg = new android.app.Dialog(MainActivity.this);
+            final android.app.Dialog dlg = new android.app.Dialog(((MainActivity) getContext()));
             dlg.requestWindowFeature(android.view.Window.FEATURE_NO_TITLE);
-            LinearLayout box = new LinearLayout(MainActivity.this); box.setOrientation(LinearLayout.VERTICAL); box.setPadding((int) ((MainActivity) getContext()).dp(22), (int) ((MainActivity) getContext()).dp(18), (int) ((MainActivity) getContext()).dp(22), (int) ((MainActivity) getContext()).dp(16));
+            LinearLayout box = new LinearLayout(((MainActivity) getContext())); box.setOrientation(LinearLayout.VERTICAL); box.setPadding((int) ((MainActivity) getContext()).dp(22), (int) ((MainActivity) getContext()).dp(18), (int) ((MainActivity) getContext()).dp(22), (int) ((MainActivity) getContext()).dp(16));
             android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable(); bg.setColor(0xF2141A22); bg.setCornerRadius(((MainActivity) getContext()).dp(22)); bg.setStroke((int) ((MainActivity) getContext()).dp(1), 0x33FFFFFF); box.setBackground(bg);
-            TextView t1 = new TextView(MainActivity.this); t1.setText("Pin " + (idx + 1)); t1.setTextColor(0xFFFFFFFF); t1.setTextSize(20); t1.setTypeface(Typeface.DEFAULT_BOLD); box.addView(t1);
-            TextView t2 = new TextView(MainActivity.this); t2.setText(dist + "  \u00B7  " + dir + " of you"); t2.setTextColor(0xFFFF6B5E); t2.setTextSize(15); t2.setPadding(0, (int) ((MainActivity) getContext()).dp(4), 0, (int) ((MainActivity) getContext()).dp(16)); box.addView(t2);
-            LinearLayout row = new LinearLayout(MainActivity.this); row.setOrientation(LinearLayout.HORIZONTAL);
+            TextView t1 = new TextView(((MainActivity) getContext())); t1.setText("Pin " + (idx + 1)); t1.setTextColor(0xFFFFFFFF); t1.setTextSize(20); t1.setTypeface(Typeface.DEFAULT_BOLD); box.addView(t1);
+            TextView t2 = new TextView(((MainActivity) getContext())); t2.setText(dist + "  \u00B7  " + dir + " of you"); t2.setTextColor(0xFFFF6B5E); t2.setTextSize(15); t2.setPadding(0, (int) ((MainActivity) getContext()).dp(4), 0, (int) ((MainActivity) getContext()).dp(16)); box.addView(t2);
+            LinearLayout row = new LinearLayout(((MainActivity) getContext())); row.setOrientation(LinearLayout.HORIZONTAL);
             String[] names = {"Go here", "Delete", "Close"}; int[] cols = {0xFFFF3B30, 0xFF2A323D, 0xFF2A323D};
             for (int q = 0; q < 3; q++) {
-                final int qq = q; TextView bt = new TextView(MainActivity.this); bt.setText(names[q]); bt.setGravity(Gravity.CENTER); bt.setTextColor(0xFFFFFFFF); bt.setTextSize(14); bt.setTypeface(Typeface.DEFAULT_BOLD);
+                final int qq = q; TextView bt = new TextView(((MainActivity) getContext())); bt.setText(names[q]); bt.setGravity(Gravity.CENTER); bt.setTextColor(0xFFFFFFFF); bt.setTextSize(14); bt.setTypeface(Typeface.DEFAULT_BOLD);
                 android.graphics.drawable.GradientDrawable g = new android.graphics.drawable.GradientDrawable(); g.setColor(cols[q]); g.setCornerRadius(((MainActivity) getContext()).dp(14)); bt.setBackground(g);
                 LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, (int) ((MainActivity) getContext()).dp(44), 1f); lp.setMargins(q == 0 ? 0 : (int) ((MainActivity) getContext()).dp(8), 0, 0, 0); row.addView(bt, lp);
                 bt.setOnClickListener(new View.OnClickListener() { public void onClick(View v) {
@@ -198,7 +198,7 @@ import javax.microedition.khronos.opengles.GL10;
                 lp.gravity = Gravity.CENTER; lp.setMargins(0, 0, 0, 0);
                 setElevation(((MainActivity) getContext()).dp(10)); setAlpha(0.96f);
             } else {
-                lp.width = lp.height = (int) ((MainActivity) getContext()).dp(mapDp);
+                lp.width = lp.height = (int) ((MainActivity) getContext()).dp(((MainActivity) getContext()).mapDp);
                 lp.gravity = Gravity.TOP | Gravity.START; lp.setMargins((int) ((MainActivity) getContext()).dp(14), (int) ((MainActivity) getContext()).dp(12), 0, 0);
                 setElevation(((MainActivity) getContext()).dp(4)); setAlpha(0.96f);
             }

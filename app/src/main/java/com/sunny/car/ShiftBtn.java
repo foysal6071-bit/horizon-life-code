@@ -42,7 +42,7 @@ import javax.microedition.khronos.opengles.GL10;
         ShiftBtn(android.content.Context ctx, int dir) { super(ctx); this.dir = dir; setClickable(true); }
         @Override public boolean onTouchEvent(MotionEvent e) {
             final int a = e.getActionMasked();
-            if (a == MotionEvent.ACTION_DOWN) { down = true; ((MainActivity) getContext()).nShift(dir); if (haptic) performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY); invalidate(); }
+            if (a == MotionEvent.ACTION_DOWN) { down = true; ((MainActivity) getContext()).nShift(dir); if (((MainActivity) getContext()).haptic) performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY); invalidate(); }
             else if (a == MotionEvent.ACTION_UP || a == MotionEvent.ACTION_CANCEL) { down = false; invalidate(); }
             return true;
         }

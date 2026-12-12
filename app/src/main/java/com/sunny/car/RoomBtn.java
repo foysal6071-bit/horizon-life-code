@@ -39,10 +39,10 @@ import javax.microedition.khronos.opengles.GL10;
 
     class RoomBtn extends FrameLayout {
         final android.widget.ImageView icon; final TextView label; final float dn, rad; int styleKey = 0;
-        RoomBtn(float dn, float rad, int iconRes, float iconDp, String text, float size) {
-            super(MainActivity.this); this.dn = dn; this.rad = rad;
-            LinearLayout row = new LinearLayout(MainActivity.this); row.setOrientation(LinearLayout.HORIZONTAL); row.setGravity(Gravity.CENTER);
-            icon = new android.widget.ImageView(MainActivity.this); if (iconRes != 0) { icon.setImageResource(iconRes); row.addView(icon, new LinearLayout.LayoutParams((int) (iconDp * dn), (int) (iconDp * dn))); }
+        RoomBtn(android.content.Context ctx, float dn, float rad, int iconRes, float iconDp, String text, float size) {
+            super(ctx); this.dn = dn; this.rad = rad;
+            LinearLayout row = new LinearLayout(((MainActivity) getContext())); row.setOrientation(LinearLayout.HORIZONTAL); row.setGravity(Gravity.CENTER);
+            icon = new android.widget.ImageView(((MainActivity) getContext())); if (iconRes != 0) { icon.setImageResource(iconRes); row.addView(icon, new LinearLayout.LayoutParams((int) (iconDp * dn), (int) (iconDp * dn))); }
             label = ((MainActivity) getContext()).lobbyText(text, size, Color.WHITE, true); label.setShadowLayer(0, 0, 0, 0); label.setLetterSpacing(0.08f); label.setSingleLine(true); label.setIncludeFontPadding(false);
             if (text.length() > 0) { LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-2, -2); if (iconRes != 0) lp.leftMargin = (int) (8 * dn); row.addView(label, lp); }
             addView(row, new FrameLayout.LayoutParams(-2, -2, Gravity.CENTER)); setClickable(true);

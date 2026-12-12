@@ -72,7 +72,7 @@ import javax.microedition.khronos.opengles.GL10;
 
         void tick() {
             final long now = System.nanoTime(); float dt = lastNs == 0 ? 0f : (now - lastNs) / 1e9f; lastNs = now; if (dt > 0.1f) dt = 0.1f;
-            if (getVisibility() != View.VISIBLE || settingsLayer != null) return;
+            if (getVisibility() != View.VISIBLE || ((MainActivity) getContext()).settingsLayer != null) return;
             ((MainActivity) getContext()).nCarPose(pose); ((MainActivity) getContext()).nDrift(in);
             final float r = rel(pose[1]);
             final boolean was = inZone; inZone = r < ZONE_LEN;
