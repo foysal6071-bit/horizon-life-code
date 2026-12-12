@@ -49,6 +49,7 @@ import javax.microedition.khronos.opengles.GL10;
         static final String[] WHEEL = { "M12 3a9 9 0 1 0 0 18 9 9 0 1 0 0-18z", "FM12 9.3a2.7 2.7 0 1 0 0 5.4 2.7 2.7 0 1 0 0-5.4z", "M3.3 11.2h5.9", "M14.8 11.2h5.9", "M12 14.7V20.7" };
         static final String[] SLIDERS = { "M21 4h-7", "M10 4H3", "M21 12h-9", "M8 12H3", "M21 20h-5", "M12 20H3", "M14 2v4", "M8 10v4", "M16 18v4" };
         static final String[] CAMERA = { "M3 8a2 2 0 0 1 2-2h2l1.6-2h6.8l1.6 2h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z", "FM12 9.4a3.6 3.6 0 1 0 0 7.2 3.6 3.6 0 1 0 0-7.2z" };
+        static final String[] RAIN = { "M7 16.5a4.5 4.5 0 0 1-.3-9 5.5 5.5 0 0 1 10.5 1.2A3.8 3.8 0 0 1 17 16.5z", "M8 19l-1 2", "M13 19l-1 2", "M18 19l-1 2" };
         static final String[] CLOSE = { "M18 6L6 18", "M6 6l12 12" };
         static final String[] RESET = { "M3.5 12a8.5 8.5 0 1 0 2.7-6.2", "FM2.6 2.8v6.6h6.6z" };
         static final java.util.HashMap<String, Path> cache = new java.util.HashMap<>();
