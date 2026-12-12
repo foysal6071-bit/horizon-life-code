@@ -144,18 +144,21 @@ static double cableY(double x){
     const double u = (x < TOW_X1) ? (TOW_X1 - x) / (TOW_X1 - X0) : (x - TOW_X2) / (X1 - TOW_X2);   // 0 at the tower, 1 at the anchorage
     return top + (endY - top) * u - 4.0 * 16.0 * u * (1 - u);
 }
+static void (*gExtraGeom)() = nullptr;                        // more road geometry for the same mesh (interchange.h)
 static void build(){
     if (!V.empty()) return;
-    const double RED[3] = {0.74, 0.10, 0.09}, REDD[3] = {0.55, 0.07, 0.07}, STEEL[3] = {0.78, 0.79, 0.80}, STEELD[3] = {0.58, 0.60, 0.63}, ROAD[3] = {0.28, 0.285, 0.295}, CAB[3] = {0.80, 0.82, 0.84};
+    if (gExtraGeom) gExtraGeom();
+    const double RED[3] = {0.74, 0.10, 0.09}, REDD[3] = {0.55, 0.07, 0.07}, STEEL[3] = {0.78, 0.79, 0.80}, STEELD[3] = {0.58, 0.60, 0.63}, ROAD[3] = {0.23, 0.235, 0.25}, CAB[3] = {0.80, 0.82, 0.84};
     const double WHITE[3] = {0.92, 0.92, 0.90}, YEL[3] = {0.93, 0.74, 0.12}, CONC[3] = {0.66, 0.66, 0.64}, CONCD[3] = {0.52, 0.52, 0.50}, RAIL[3] = {0.72, 0.74, 0.77}, EMB[3] = {0.50, 0.46, 0.40}, JOINT[3] = {0.035, 0.035, 0.04}, GUARD[3] = {0.57, 0.60, 0.60}, GALV[3] = {0.72, 0.75, 0.79}, GALVD[3] = {0.54, 0.58, 0.64}, PANEL[3] = {0.18, 0.30, 0.58};
     makeProfile(); GW = PROF.back(); GE = Terrain::glApronH(XE, 0.0) + 0.1;
     const double AH = 12.0;                                                                         // asphalt half width
     // ---- one road section: asphalt + continuous lines + concrete barrier + steel railing; (xa,ya)->(xb,yb) = road surface ----
     auto roadTop = [&](double xa, double ya, double xb, double yb){
         slab(xa, ya + 0.02, xb, yb + 0.02, 0, AH, 0.14, ROAD);
+        slab(xa, ya + 0.07, xb, yb + 0.07, 0, 0.10, 0.05, WHITE);                               // centre line
         for (int s2 = -1; s2 <= 1; s2 += 2){
-            // slab(xa, ya + 0.07, xb, yb + 0.07, s2 * 11.2, 0.10, 0.05, WHITE);   // v21: white lines removed                      // edge line
-            // slab(xa, ya + 0.07, xb, yb + 0.07, s2 * 0.20, 0.09, 0.05, WHITE);   // v21: white lines removed                        // double white centre line
+            slab(xa, ya + 0.07, xb, yb + 0.07, s2 * 11.2, 0.10, 0.05, WHITE);                      // edge line
+            slab(xa, ya + 0.07, xb, yb + 0.07, s2 * 5.6, 0.09, 0.05, WHITE);                       // lane line
             const double z = s2 * (AH + 0.45), zb = s2 * (AH + 0.36);                                // z = kerb centre, zb = face of the thrie-beam
             slab(xa, ya + 0.30, xb, yb + 0.30, z, 0.45, 0.30, CONC);                                // low light-concrete kerb (flat strip, like the photo)
             slab(xa, ya + 1.12, xb, yb + 1.12, zb, 0.03, 0.52, GALV);                               // galvanised THRIE-BEAM: three-corrugation steel beam, 0.52 m tall, 0.3 m above the kerb

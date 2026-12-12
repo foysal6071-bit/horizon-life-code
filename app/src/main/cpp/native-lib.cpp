@@ -31,6 +31,7 @@
 #include "falling_petals.h"  // v333: cherry petals drifting down through the air on the cherry avenue
 #include "tunnel.h"           // tunnel portals at the dead ends of the dirt track + invisible wall
 #include "beach_render.h"
+#include "interchange.h"   // flyover interchange over the highway
 #include "strait_bridge.h"     // v463: red-tower suspension bridge main island <-> Greenland     // lake beach (pier, palms, parasols ...) + the world boundary fence
 #include "wetland.h"
 #include "cablecar.h"          // cable car: two stations, pylons, steel ropes up the big mountain          // reeds, cattails, ferns and bushes along the river and round the ponds
@@ -357,7 +358,7 @@ static void buildValleyWorld(AAssetManager* am){
     { gLoadPct = 70; loadLog(70); }
     { gLoadPct = 76; loadLog(76); }
     { gLoadPct = 82; loadLog(82); }
-    Bridge::gExtraLift = [](double x, double z){ return std::max((double)Strait::lift(x, z), Farm::viaLift(x, z)); }; Strait::init();                                          // v463: bridge to Greenland
+    Bridge::gExtraLift = [](double x, double z){ return std::max({(double)Strait::lift(x, z), (double)Farm::viaLift(x, z), Interchange::lift(x, z)}); }; Strait::gExtraGeom = Interchange::geometry; Strait::init();                                          // v463: bridge to Greenland
     { const vector<char> w = readAsset(am, "sea_water.rgba"); TerrainGL::gSeaImgData.assign(w.begin(), w.end()); }   // 2D sea water image
     { gLoadPct = 87; loadLog(87); }
     { gLoadPct = 88; loadLog(88); }                                       // chalet + church models (2 instanced draw calls)
@@ -856,6 +857,7 @@ JNIEXPORT void JNICALL Java_com_sunny_car_MainActivity_nDraw(JNIEnv*, jclass){
     Bridge::collide(gCar);                                       // rails, bridge mouth, river walls
     Beach::collide(gCar);                                        // beach: the shallows are the limit, props + pier + lifeguard tower are solid
     if (dt > 0 && Farm::viaUpdate(gCar.x, gCar.z)) Fence::bounceOff(gCar, gCar.x > Farm::VX ? -1.0 : 1.0, 0.0, 0.25, 0.30);   // viaduct parapet
+    if (dt > 0 && gMap == 0) Interchange::step(gCar);
     if (dt > 0 && !Strait::step(gCar)) Beach::edge(gCar, dt);                           // world boundary (the red / white fence): smooth slow-down, then a clean bounce - no more teleport / half-speed wall
     }
 
