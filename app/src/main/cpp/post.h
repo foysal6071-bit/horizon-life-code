@@ -225,13 +225,13 @@ void main(){
     c = mix(c, vec3(dl)*vec3(0.78, 0.82, 1.12) + c*vec3(0.18, 0.14, 0.28)*0.5, dusk*0.55);
   }
   // colour grade
-  c = mix(c, c*c*(3.0 - 2.0*c), 0.26);                                         // S-curve: deeper shadows, brighter highlights
+  c = mix(c, c*c*(3.0 - 2.0*c), 0.36);                                         // S-curve: deeper shadows, brighter highlights
   float l = dot(c, vec3(0.299, 0.587, 0.114));
-  c = mix(vec3(l), c, 1.16);                                                   // a bit more colour
-  c *= mix(vec3(0.96, 1.00, 1.05), vec3(1.04, 1.00, 0.94), smoothstep(0.20, 0.80, l));   // cool shadows, warm highlights
+  c = mix(vec3(l), c, 1.28);                                                   // a bit more colour
+  c *= mix(vec3(0.92, 1.00, 1.09), vec3(1.09, 1.01, 0.90), smoothstep(0.20, 0.80, l));   // cool shadows, warm highlights
   c = mix(c, c*(2.51*c + 0.03) / (c*(2.43*c + 0.59) + 0.14), 0.30);            // filmic shoulder (ACES-like): sun and sky highlights roll off like a real camera sensor
   float r = length((uv - 0.5)*vec2(1.0, 0.9));
-  c *= 1.0 - 0.22*smoothstep(0.40, 0.88, r);                                   // vignette
+  c *= 1.0 - 0.28*smoothstep(0.38, 0.88, r);                                   // vignette
   {   // film grain + dither: fine, animated, strongest in the mid-tones; also hides colour banding in the sky
     float gl = dot(c, vec3(0.299, 0.587, 0.114));
     float g = fract(sin(dot(gl_FragCoord.xy + fract(uTime) * vec2(113.0, 57.0), vec2(12.9898, 78.233))) * 43758.5453) - 0.5;
