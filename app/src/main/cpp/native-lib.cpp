@@ -1153,7 +1153,7 @@ JNIEXPORT void JNICALL Java_com_sunny_car_MainActivity_nDraw(JNIEnv*, jclass){
     BridgeGL::draw(VP, eye, tSec);                               // bridges (timber, dirt, road blend) + river water
     FenceGL::draw(VP, V, eye);
     // PowerLine removed
-    RoadSigns::draw(VP, eye);
+    if (!Quality::flat) RoadSigns::draw(VP, eye);
     { bool bump = false; const double kp = Traffic::update(gPaused ? 0.0 : dtReal, gCar.x, gCar.z, gCar.heading, gCar.speed, bump); if (bump) gCar.speed *= kp; }   // traffic drives; touching a car slows you down
     if (Post::taaOn && Traffic::gOn && !gPaused){   // TAAU: tell the temporal pass which traffic cars are moving (nearest 8), so they do not smear
         for (int i = 0; i < Traffic::MAXV; i++){ const Traffic::Veh& c = Traffic::gV[i]; if (!c.live) continue;
@@ -1163,13 +1163,13 @@ JNIEXPORT void JNICALL Java_com_sunny_car_MainActivity_nDraw(JNIEnv*, jclass){
     }
     if (!lite) Traffic::draw(VP, eye, NightGL::night, Quality::distScale());
     // signals removed               // traffic lights at the junctions (poles, heads, lit lamps, stop lines, zebra crossings)
-    if (!lite) Wetland::draw(VP, eye, BridgeGL::gWindT); CableCar::draw(VP, eye, BridgeGL::gWindT);                    // reeds, ferns, bushes (swaying)                                    // road signs + markers                                    // electric poles + wires
+    if (!lite && !Quality::flat) Wetland::draw(VP, eye, BridgeGL::gWindT); CableCar::draw(VP, eye, BridgeGL::gWindT);                    // reeds, ferns, bushes (swaying)                                    // road signs + markers                                    // electric poles + wires
     if (!overSea && Quality::level > 0 && !Quality::flat && !Quality::grassOff){ const float carP[3] = {(float)gCar.x, 0.f, (float)gCar.z}; { const double sH = sin(gCar.heading), cH = cos(gCar.heading); for (int wi = 0; wi < 4; wi++){ const double f = CarGL::wC[wi][0], l = -CarGL::wC[wi][2]; GrassGL::pressWheel(wi, (float)(gCar.x + sH * f + cH * l), (float)(gCar.z + cH * f - sH * l), (float)sH, (float)cH); }
         { double fa = 0, ra = 0; int nf = 0, nr = 0; for (int wi = 0; wi < 4; wi++){ if (CarGL::wC[wi][0] > 0){ fa += CarGL::wC[wi][0]; nf++; } else { ra += CarGL::wC[wi][0]; nr++; } }   // v442: the underbody between the tyres also presses the grass
           if (nf) GrassGL::pressWheel(4, (float)(gCar.x + sH * fa / nf), (float)(gCar.z + cH * fa / nf), (float)sH, (float)cH); if (nr) GrassGL::pressWheel(5, (float)(gCar.x + sH * ra / nr), (float)(gCar.z + cH * ra / nr), (float)sH, (float)cH); } } GrassGL::draw(VP, eye, carP, BridgeGL::gWindT); }   // grass blades (after ground + roads, before the car)
     if (!lite && !Quality::flat) StonesGL::draw(VP, eye);                                             // small stones on the alpine meadow
     if (!lite && !Quality::flat){ const float carM[3] = {(float)gCar.x, 0.f, (float)gCar.z}; MeadowGL::draw(VP, eye, carM, BridgeGL::gWindT, Quality::grassOff ? -1 : Quality::level); }   // meadow flowers / tall grass / bushes (bushes also on Low)
-    if (!lite) PetalFallGL::draw(VP, eye, (double)BridgeGL::gWindT, NightGL::night, Quality::level, (float)gCar.x, (float)gCar.z, (float)(gCar.speed * sin(gCar.heading)), (float)(gCar.speed * cos(gCar.heading)), eye[1] - 1.4f);   // v333: petals drift down on the cherry avenue
+    if (!lite && !Quality::flat) PetalFallGL::draw(VP, eye, (double)BridgeGL::gWindT, NightGL::night, Quality::level, (float)gCar.x, (float)gCar.z, (float)(gCar.speed * sin(gCar.heading)), (float)(gCar.speed * cos(gCar.heading)), eye[1] - 1.4f);   // v333: petals drift down on the cherry avenue
     tunnelDraw(VP, eye);                                         // tunnel mouths (arch + earth mound + dark tube)                                   // fence posts + ropes + flying dirt + lamp poles
     glUseProgram(gProg);
 
@@ -1193,11 +1193,11 @@ JNIEXPORT void JNICALL Java_com_sunny_car_MainActivity_nDraw(JNIEnv*, jclass){
     NightGL::overlay();
     if (gMap == 4) SkyGL::drawLowPoly(eye, ctr, fovEff * (1.0f / 0.995f), (float)gW / gH, tSec, upv);   // map 4: faceted low poly sky
     else SkyGL::draw(eye, ctr, fovEff * (1.0f / 0.995f), (float)gW / gH, tSec, upv);
-    if (gMap == 0) AlpineFx::draw(VP, eye, tSec);                                                // valley fog + summit clouds (blended over ground and sky)
+    if (gMap == 0 && !Quality::flat) AlpineFx::draw(VP, eye, tSec);                                                // valley fog + summit clouds (blended over ground and sky)
     NightGL::pool(VP, eye, Mdl, gCar.x, gCar.z, gCar.heading, carGy + bridgeY);
     if (gMap == 0) FenceGL::drawLights(VP, V, eye, NightGL::night);
     if (gMap == 0 && !((gCar.x > 1600.0 && gCar.x < 4400.0) || (gCar.x > 1280.0 && gCar.x <= 1600.0 && fabs(gCar.z) < 120.0))) (void)0; // distScale());   // traffic lamps bloom
-    if (gMap == 0) RoadSigns::drawNight(VP, eye, NightGL::night);               // reflector posts glow at night                              // street lamps: glowing lens, light pool on the ground, haze cone, halo
+    if (gMap == 0 && !Quality::flat) RoadSigns::drawNight(VP, eye, NightGL::night);               // reflector posts glow at night                              // street lamps: glowing lens, light pool on the ground, haze cone, halo
     if (!cabCam) CarGL::drawGlow(NightGL::night);
     Post::fxTime = tSec;
     if (cabCam){   // cockpit / dashboard / bonnet: the part of the car round the driver, drawn last in its own projection (near 3 cm), attached to the chassis
