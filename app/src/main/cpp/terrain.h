@@ -75,7 +75,7 @@ static double fieldClear(double x, double z){
 }
 
 // ---------- dirt track ----------
-static const double TRK_HW = 5.5, TRK_BL = 10, TRK_W = 7.0;     // flat half-width, banks blend width, visible dirt width (m)
+static const double TRK_HW = 6.5, TRK_BL = 10, TRK_W = 9.0;     // wider mountain road: 9 m carriageway, 13 m graded base
 struct Track {
     bool on = false; int n = 0; double cell = 48;
     std::vector<float> pts, g, clr, L;                         // pts = x,z pairs; g = graded height; clr = distance from the tarmac edge; L = segment length
@@ -291,8 +291,8 @@ static double fieldH(double x, double z){
     if (PEAK.padOn){ const double dd = std::hypot(x - PEAK.x, z - PEAK.z); if (dd < PEAK.padR + 45) h += (PEAK.padY - h) * (1 - sstep(PEAK.padR + 5, PEAK.padR + 45, dd)); }   // the summit parking pad is perfectly level
     { const double W = h > 3 ? std::min(85.0, std::max(10.0, h / 0.30)) : 10.0;   // a raised hairpin mound needs a longer, gentler run-out to the level tarmac (fieldClear sees 96 m, Road::clearance only ~24 m)
       const double rc = W > 10.0 ? fieldClear(x, z) : (double)Road::clearance((float)x, (float)z); if (rc < 4 + W) h *= sstep(4, 4 + W, rc); }   // the tarmac always wins: exactly 0 within 4 m of a road edge; a raised hairpin mound falls to it at <= 30 % grade
-    if (TRK.on){ trackQ(x, z); if (tkD < 5.5 + TRK_BL){ const double rc = Road::clearance((float)x, (float)z);   // v577: the run-out to the valley roads must not pull the ground away from under the hill road
-        h += (tkG - h) * (1 - sstep(5.5, 5.5 + TRK_BL, tkD)) * sstep(8.0, 20.0, rc); } }
+    if (TRK.on){ trackQ(x, z); if (tkD < TRK_HW + TRK_BL){ const double rc = Road::clearance((float)x, (float)z);   // v577: the run-out to the valley roads must not pull the ground away from under the hill road
+        h += (tkG - h) * (1 - sstep(TRK_HW, TRK_HW + TRK_BL, tkD)) * sstep(8.0, 20.0, rc); } }
     return h;
 }
 
