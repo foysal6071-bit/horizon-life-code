@@ -1139,11 +1139,6 @@ public class MainActivity extends Activity {
         }
     }
 
-    class SvgView extends View {
-        final String[] ic; final int col; final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
-        SvgView(Context ctx, String[] ic, int col) { super(ctx); this.ic = ic; this.col = col; setClickable(true); }
-        @Override protected void onDraw(Canvas c) { SvgIcon.draw(c, p, ic, getWidth() / 2f, getHeight() / 2f, Math.min(getWidth(), getHeight()) * 0.6f, col, 2.2f, false); }
-    }
 
     TextView tv(String text, float sizeSp, int color, boolean bold) {
         TextView t = new TextView(this); t.setText(text); t.setTextSize(sizeSp); t.setTextColor(color);
@@ -1914,112 +1909,7 @@ public class MainActivity extends Activity {
             va.addUpdateListener(new android.animation.ValueAnimator.AnimatorUpdateListener() { public void onAnimationUpdate(android.animation.ValueAnimator a) { frac[0] = (Float) a.getAnimatedValue(); bar.invalidate(); } });
             va.start(); } }, delay);
     }
-    class LobbyFx extends View {   // soft dust specks drifting up + two wide light streaks that sweep across now and then; not clickable, stops by itself when the lobby is removed
-        final float dn; final int N = 34;
-        final float[] px = new float[N], py = new float[N], pr = new float[N], ps = new float[N], pph = new float[N], pdx = new float[N];
-        final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG); long last = 0; float t = 0f;
-        final Shader sh1 = new LinearGradient(-60, 0, 60, 0, new int[]{0x00BFD4FF, 0x30E6EEFF, 0x00BFD4FF}, null, Shader.TileMode.CLAMP);
-        LobbyFx(Context c, float dn) {
-            super(c); this.dn = dn; java.util.Random r = new java.util.Random(7);
-            for (int i = 0; i < N; i++) { px[i] = r.nextFloat(); py[i] = r.nextFloat(); pr[i] = 0.7f + r.nextFloat() * 1.9f; ps[i] = 0.012f + r.nextFloat() * 0.032f; pph[i] = r.nextFloat() * 6.283f; pdx[i] = (r.nextFloat() - 0.5f) * 0.01f; }
-            setClickable(false);
-        }
-        @Override protected void onAttachedToWindow() { super.onAttachedToWindow(); last = 0; }
-        void streak(Canvas c, float w, float h, float ph, float bw, float angle, int alpha) {   // ph 0..1 = position of the sweep; outside 0..1 = pause
-            if (ph < 0f || ph > 1f) return;
-            float x = -0.3f * w + ph * 1.6f * w, fade = (float) Math.sin(ph * Math.PI);
-            p.setShader(sh1); p.setAlpha((int) (alpha * fade));
-            c.save(); c.translate(x, h / 2f); c.rotate(angle); c.scale(bw / 120f, 1f); c.drawRect(-60, -h, 60, h, p); c.restore();
-            p.setShader(null);
-        }
-        @Override protected void onDraw(Canvas c) {
-            long now = System.nanoTime(); float dt = last == 0 ? 0.016f : Math.min(0.05f, (now - last) / 1e9f); last = now; t += dt;
-            float w = getWidth(), h = getHeight(); if (w <= 0f) return;
-            streak(c, w, h, (t % 16f) / 9f, w * 0.20f, -18f, 255);            // 9 s sweep, then a pause
-            streak(c, w, h, ((t + 7f) % 21f) / 12f, w * 0.09f, -24f, 200);    // thinner, slower, other rhythm
-            p.setStyle(Paint.Style.FILL);
-            for (int i = 0; i < N; i++) {
-                py[i] -= ps[i] * dt; px[i] += pdx[i] * dt + (float) Math.sin(t * 0.5f + pph[i]) * 0.0004f;
-                if (py[i] < -0.03f) { py[i] = 1.03f; px[i] = (px[i] * 7.31f + 0.37f) % 1f; }
-                if (px[i] < 0f) px[i] += 1f; else if (px[i] > 1f) px[i] -= 1f;
-                float tw = 0.3f + 0.7f * (0.5f + 0.5f * (float) Math.sin(t * 1.3f + pph[i])), x = px[i] * w, y = py[i] * h, r = pr[i] * dn;
-                p.setColor(0xE6F0FF); p.setAlpha((int) (tw * 40)); c.drawCircle(x, y, r * 3.2f, p);   // soft halo
-                p.setColor(0xE6F0FF); p.setAlpha((int) (tw * 150)); c.drawCircle(x, y, r, p);          // bright core
-            }
-            postInvalidateOnAnimation();
-        }
-    }
-    class LobbyIcon extends View {
-        final int kind; final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
-        LobbyIcon(Context c, int kind) { super(c); this.kind = kind; }
-        @Override protected void onDraw(Canvas c) {
-            float w = getWidth(), h = getHeight(), s = Math.min(w, h); c.save(); c.translate((w - s) / 2, (h - s) / 2); c.scale(s / 100f, s / 100f);
-            p.setStyle(Paint.Style.FILL); p.setColor(Color.WHITE); p.setStrokeCap(Paint.Cap.ROUND); p.setStrokeJoin(Paint.Join.ROUND);
-            Path q = new Path();
-            switch (kind) {
-                case 0: {   // gear
-                    p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(18); c.drawCircle(50, 50, 26, p);
-                    p.setStrokeWidth(15); for (int i = 0; i < 8; i++) { double a = i * Math.PI / 4; c.drawLine(50 + (float) Math.cos(a) * 33, 50 + (float) Math.sin(a) * 33, 50 + (float) Math.cos(a) * 44, 50 + (float) Math.sin(a) * 44, p); }
-                    break; }
-                case 1: {   // car (front view)
-                    q.moveTo(14, 62); q.lineTo(14, 50); q.lineTo(24, 28); q.quadTo(26, 22, 34, 22); q.lineTo(66, 22); q.quadTo(74, 22, 76, 28); q.lineTo(86, 50); q.lineTo(86, 62); q.close(); c.drawPath(q, p);
-                    c.drawRoundRect(new RectF(14, 58, 30, 80), 4, 4, p); c.drawRoundRect(new RectF(70, 58, 86, 80), 4, 4, p);
-                    p.setColor(0xFF2A2D35); Path w2 = new Path(); w2.moveTo(30, 32); w2.lineTo(70, 32); w2.lineTo(78, 48); w2.lineTo(22, 48); w2.close(); c.drawPath(w2, p);
-                    c.drawCircle(27, 57, 4.5f, p); c.drawCircle(73, 57, 4.5f, p); break; }
-                case 2: {   // stats bars
-                    c.drawRoundRect(new RectF(14, 52, 34, 90), 3, 3, p); c.drawRoundRect(new RectF(40, 12, 60, 90), 3, 3, p); c.drawRoundRect(new RectF(66, 34, 86, 90), 3, 3, p); break; }
-                case 3: {   // trophy
-                    q.moveTo(28, 12); q.lineTo(72, 12); q.lineTo(72, 40); q.quadTo(72, 62, 50, 64); q.quadTo(28, 62, 28, 40); q.close(); c.drawPath(q, p);
-                    p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(7); c.drawArc(new RectF(8, 16, 34, 44), 90, 180, false, p); c.drawArc(new RectF(66, 16, 92, 44), -90, 180, false, p);
-                    p.setStyle(Paint.Style.FILL); c.drawRect(44, 62, 56, 78, p); c.drawRoundRect(new RectF(30, 78, 70, 90), 4, 4, p); break; }
-                case 4: {   // shopping cart
-                    p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(8); q.moveTo(6, 14); q.lineTo(20, 14); q.lineTo(30, 62); q.lineTo(78, 62); c.drawPath(q, p);
-                    p.setStyle(Paint.Style.FILL); Path b = new Path(); b.moveTo(23, 26); b.lineTo(92, 26); b.lineTo(82, 54); b.lineTo(29, 54); b.close(); c.drawPath(b, p);
-                    c.drawCircle(38, 80, 8, p); c.drawCircle(70, 80, 8, p); break; }
-                case 5: {   // person (avatar)
-                    p.setColor(0xFFDCDDE2); c.drawCircle(50, 38, 20, p); c.drawArc(new RectF(16, 62, 84, 130), 180, 180, true, p); break; }
-                case 6: {   // checkered flag
-                    p.setColor(0xFF1B1B1F); c.drawRoundRect(new RectF(14, 8, 22, 94), 3, 3, p);
-                    Path f = new Path(); f.moveTo(22, 14); f.cubicTo(44, 4, 56, 28, 90, 14); f.lineTo(90, 62); f.cubicTo(56, 76, 44, 52, 22, 62); f.close();
-                    c.save(); c.clipPath(f); p.setColor(Color.WHITE); c.drawRect(0, 0, 100, 100, p); p.setColor(0xFF1B1B1F);
-                    for (int r = 0; r < 5; r++) for (int cc = 0; cc < 6; cc++) if (((r + cc) & 1) == 0) c.drawRect(22 + cc * 12, 4 + r * 14, 34 + cc * 12, 18 + r * 14, p);
-                    c.restore(); break; }
-                case 7: {   // plus
-                    p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(13); c.drawLine(50, 18, 50, 82, p); c.drawLine(18, 50, 82, 50, p); break; }
-                case 8: {   // coin
-                    p.setColor(0xFFB8741A); c.drawCircle(50, 50, 47, p); p.setColor(0xFFFFC21A); c.drawCircle(50, 50, 41, p); p.setColor(0xFFFFE070); c.drawCircle(50, 50, 31, p);
-                    p.setColor(0xFFE59A10); p.setTextAlign(Paint.Align.CENTER); p.setTypeface(Typeface.DEFAULT_BOLD); p.setTextSize(52); c.drawText("$", 50, 69, p); break; }
-                case 9: {   // gem
-                    Path gm = new Path(); gm.moveTo(26, 14); gm.lineTo(74, 14); gm.lineTo(94, 38); gm.lineTo(50, 92); gm.lineTo(6, 38); gm.close();
-                    p.setShader(new LinearGradient(0, 14, 0, 92, 0xFF7FE3FF, 0xFF1C7BE0, Shader.TileMode.CLAMP)); c.drawPath(gm, p); p.setShader(null);
-                    p.setColor(0x66FFFFFF); Path t = new Path(); t.moveTo(26, 14); t.lineTo(50, 38); t.lineTo(74, 14); t.close(); c.drawPath(t, p);
-                    p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(3); p.setColor(0x88FFFFFF); c.drawLine(6, 38, 94, 38, p); c.drawLine(50, 38, 50, 92, p); break; }
-            }
-            c.restore();
-        }
-    }
     // simple 2D side view of the car in the chosen paint colour (lobby only)
-    class CarPreview extends View {
-        int col; final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
-        CarPreview(Context c, int rgb) { super(c); col = rgb; }
-        void setColor(int rgb) { col = rgb; invalidate(); }
-        @Override protected void onDraw(Canvas c) {
-            float w = getWidth(), h = getHeight(), s = Math.min(w / 320f, h / 130f);
-            c.save(); c.translate((w - 320f * s) / 2f, (h - 130f * s) / 2f); c.scale(s, s);
-            p.setStyle(Paint.Style.FILL); p.setColor(0x55000000); c.drawOval(new RectF(20, 100, 300, 124), p);          // ground shadow
-            Path b = new Path(); b.moveTo(10, 92); b.lineTo(14, 70); b.quadTo(20, 60, 50, 56); b.lineTo(100, 38); b.quadTo(130, 18, 160, 18); b.lineTo(205, 18); b.quadTo(235, 20, 252, 46);
-            b.lineTo(296, 56); b.quadTo(310, 62, 310, 80); b.lineTo(308, 92); b.close();
-            p.setColor(0xFF000000 | col); c.drawPath(b, p);
-            p.setColor(0x33FFFFFF); c.drawRect(14, 76, 306, 79, p);                                                    // body line
-            Path gl2 = new Path(); gl2.moveTo(108, 40); gl2.quadTo(134, 24, 160, 24); gl2.lineTo(200, 24); gl2.quadTo(226, 26, 240, 46); gl2.lineTo(108, 46); gl2.close();
-            p.setColor(0xFF1A2230); c.drawPath(gl2, p);
-            p.setColor(0x33FFFFFF); c.drawRect(166, 24, 170, 46, p);
-            p.setColor(0xFF0A0A0C); c.drawCircle(76, 94, 22, p); c.drawCircle(248, 94, 22, p);
-            p.setColor(0xFFC8CCD4); c.drawCircle(76, 94, 13, p); c.drawCircle(248, 94, 13, p);
-            p.setColor(0xFF2A2D35); c.drawCircle(76, 94, 5, p); c.drawCircle(248, 94, 5, p);
-            c.restore();
-        }
-    }
     GradientDrawable lobbyPanel(float dn, int c1, int c2, float rad) {
         GradientDrawable d = new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, new int[]{c1, c2}); d.setCornerRadius(rad * dn); return d;
     }
@@ -2156,38 +2046,6 @@ public class MainActivity extends Activity {
         } catch (Throwable t) { toast("Could not use that picture"); }
     }
     // the round crop screen (like Facebook): drag and pinch the photo behind a circle, then Done
-    class CropView extends View {
-        final Bitmap bmp; final Matrix m = new Matrix(); float cx, cy, rad, minS, lx, ly;
-        final Paint ip = new Paint(Paint.FILTER_BITMAP_FLAG | Paint.ANTI_ALIAS_FLAG), dim = new Paint(Paint.ANTI_ALIAS_FLAG), ring = new Paint(Paint.ANTI_ALIAS_FLAG); final Path hole = new Path(); final ScaleGestureDetector sg;
-        CropView(Context c, Bitmap b) {
-            super(c); bmp = b; dim.setColor(0xB30B0E14); ring.setStyle(Paint.Style.STROKE); ring.setColor(0xFFFFFFFF); ring.setStrokeWidth(2.5f * c.getResources().getDisplayMetrics().density);
-            sg = new ScaleGestureDetector(c, new ScaleGestureDetector.SimpleOnScaleGestureListener() { public boolean onScale(ScaleGestureDetector d) {
-                float cur = scaleNow(), ns = Math.max(minS, Math.min(minS * 6f, cur * d.getScaleFactor())); m.postScale(ns / cur, ns / cur, d.getFocusX(), d.getFocusY()); clamp(); invalidate(); return true; } });
-        }
-        float scaleNow() { float[] v = new float[9]; m.getValues(v); return v[Matrix.MSCALE_X]; }
-        @Override protected void onSizeChanged(int w, int h, int ow, int oh) {
-            cx = w * 0.42f; cy = h / 2f; rad = Math.min(h * 0.36f, w * 0.3f); minS = 2 * rad / Math.min(bmp.getWidth(), bmp.getHeight());
-            m.reset(); m.postScale(minS, minS); m.postTranslate(cx - bmp.getWidth() * minS / 2, cy - bmp.getHeight() * minS / 2);
-            hole.reset(); hole.addRect(0, 0, w, h, Path.Direction.CW); hole.addCircle(cx, cy, rad, Path.Direction.CCW);
-        }
-        void clamp() {   // the photo must always cover the whole circle
-            RectF r = new RectF(0, 0, bmp.getWidth(), bmp.getHeight()); m.mapRect(r); float dx = 0, dy = 0;
-            if (r.left > cx - rad) dx = cx - rad - r.left; else if (r.right < cx + rad) dx = cx + rad - r.right;
-            if (r.top > cy - rad) dy = cy - rad - r.top; else if (r.bottom < cy + rad) dy = cy + rad - r.bottom;
-            m.postTranslate(dx, dy);
-        }
-        @Override public boolean onTouchEvent(MotionEvent e) {
-            sg.onTouchEvent(e); int a = e.getActionMasked();
-            if (a == MotionEvent.ACTION_DOWN || a == MotionEvent.ACTION_POINTER_DOWN || a == MotionEvent.ACTION_POINTER_UP) { int pi = (a == MotionEvent.ACTION_POINTER_UP && e.getActionIndex() == 0) ? 1 : 0; if (pi < e.getPointerCount()) { lx = e.getX(pi); ly = e.getY(pi); } }
-            else if (a == MotionEvent.ACTION_MOVE && !sg.isInProgress() && e.getPointerCount() == 1) { m.postTranslate(e.getX() - lx, e.getY() - ly); lx = e.getX(); ly = e.getY(); clamp(); invalidate(); }
-            return true;
-        }
-        @Override protected void onDraw(Canvas c) { c.drawBitmap(bmp, m, ip); c.drawPath(hole, dim); c.drawCircle(cx, cy, rad, ring); }
-        Bitmap result() {   // what is inside the circle, 96 x 96
-            Bitmap big = Bitmap.createBitmap(288, 288, Bitmap.Config.ARGB_8888); Canvas c = new Canvas(big); Matrix om = new Matrix(m); om.postTranslate(-(cx - rad), -(cy - rad)); om.postScale(288f / (2 * rad), 288f / (2 * rad)); c.drawBitmap(bmp, om, ip);
-            return Bitmap.createScaledBitmap(big, 96, 96, true);
-        }
-    }
     void showCropper(final Bitmap full) {
         if (!(garageView instanceof FrameLayout)) { int side = Math.min(full.getWidth(), full.getHeight()); saveAvatar(Bitmap.createScaledBitmap(Bitmap.createBitmap(full, (full.getWidth() - side) / 2, (full.getHeight() - side) / 2, side, side), 96, 96, true)); return; }
         final FrameLayout g = (FrameLayout) garageView; final float dn = getResources().getDisplayMetrics().density * lobbyScale;
@@ -2979,43 +2837,6 @@ public class MainActivity extends Activity {
     }
 
     // yellow PLAY button (triangle + text)
-    class PlayBtn extends View {
-        final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG); boolean down; final float dn;
-        PlayBtn(Context c, float dn) { super(c); this.dn = dn; setClickable(true); }
-        @Override public boolean onTouchEvent(MotionEvent e) {
-            int a = e.getActionMasked();
-            if (a == MotionEvent.ACTION_DOWN) { down = true; invalidate(); } else if (a == MotionEvent.ACTION_UP || a == MotionEvent.ACTION_CANCEL) { down = false; invalidate(); }
-            return super.onTouchEvent(e);
-        }
-        // racing style: slanted gold-to-orange body, a light sweep every 2.4 s, checkered end and three running chevrons
-        @Override protected void onDraw(Canvas c) {
-            float w = getWidth(), h = getHeight(), sk = h * 0.24f, in = 1.5f * dn;
-            float t = (android.os.SystemClock.uptimeMillis() % 2400L) / 2400f;
-            c.save(); if (down) c.scale(0.96f, 0.96f, w / 2, h / 2);
-            Path body = new Path(); body.moveTo(in + sk, in); body.lineTo(w - in, in); body.lineTo(w - in - sk, h - in); body.lineTo(in, h - in); body.close();
-            p.setPathEffect(new android.graphics.CornerPathEffect(6 * dn)); p.setStyle(Paint.Style.FILL);
-            p.setShader(new LinearGradient(0, 0, w, h, new int[]{0xFFFFE259, 0xFFFFA51F, 0xFFFF5A1F}, null, Shader.TileMode.CLAMP)); c.drawPath(body, p); p.setShader(null);
-            c.save(); c.clipPath(body); p.setPathEffect(null);
-            p.setColor(0x33FFFFFF); c.drawRect(0, 0, w, h * 0.46f, p);                       // gloss
-            float q = h / 7f; p.setColor(0x2E000000);                                         // checkered flag at the right end
-            for (int row = 0; row < 7; row++) for (int col = 0; col < 4; col++) if ((row + col) % 2 == 0) c.drawRect(w - (col + 1) * q, row * q, w - col * q, (row + 1) * q, p);
-            float sx = -w * 0.4f + t * w * 2f;                                                // light sweep
-            p.setShader(new LinearGradient(sx, 0, sx + w * 0.28f, h * 0.4f, new int[]{0x00FFFFFF, 0x99FFFFFF, 0x00FFFFFF}, null, Shader.TileMode.CLAMP)); c.drawRect(0, 0, w, h, p); p.setShader(null);
-            c.restore();
-            p.setPathEffect(new android.graphics.CornerPathEffect(6 * dn)); p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(1.5f * dn); p.setColor(0xCCFFF6D5); c.drawPath(body, p); p.setPathEffect(null);
-            p.setStyle(Paint.Style.FILL); p.setColor(0xFF161A22); p.setTextAlign(Paint.Align.LEFT); p.setTypeface(Typeface.create("sans-serif-condensed", Typeface.BOLD_ITALIC)); p.setTextSize(h * 0.50f); p.setLetterSpacing(0.12f);
-            float tw = p.measureText("PLAY"), cw = h * 0.46f, gap = h * 0.18f, x = (w - tw - gap - cw) / 2f;
-            c.drawText("PLAY", x, h / 2 - (p.ascent() + p.descent()) / 2f, p);
-            p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(h * 0.075f);
-            for (int i = 0; i < 3; i++) {
-                float ph = (t * 3f - i / 3f + 1f) % 1f; p.setAlpha((int) (70 + 185 * Math.max(0f, 1f - ph * 2f)));
-                float cx = x + tw + gap + i * h * 0.16f; Path v = new Path(); v.moveTo(cx, h * 0.34f); v.lineTo(cx + h * 0.13f, h * 0.5f); v.lineTo(cx, h * 0.66f); c.drawPath(v, p);
-            }
-            p.setAlpha(255);
-            c.restore();
-            postInvalidateDelayed(32);
-        }
-    }
 
     void showGarage(final FrameLayout outer) {
         final android.util.DisplayMetrics dmx = getResources().getDisplayMetrics();
