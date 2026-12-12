@@ -38,7 +38,7 @@ import javax.microedition.khronos.egl.EGLConfig;
 import javax.microedition.khronos.opengles.GL10;
 
     class IconBtn extends View {
-        static final int NIGHT = 0, WHEEL = 1, RESET = 2, SETTINGS = 3, CAMERA = 4;
+        static final int NIGHT = 0, WHEEL = 1, RESET = 2, SETTINGS = 3, CAMERA = 4, RAIN = 5;
         final int kind; boolean on;
         final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
         IconBtn(android.content.Context ctx, int kind) { super(ctx); this.kind = kind; setClickable(true); }
@@ -54,7 +54,7 @@ import javax.microedition.khronos.opengles.GL10;
             p.setStyle(Paint.Style.FILL); p.setColor(0x08101820); c.drawCircle(cx, cy, r, p);                     // transparent glass base
             p.setColor(rgb | (on ? 0x30000000 : 0x10000000)); c.drawCircle(cx, cy, r, p);                         // colour tint
             p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(((MainActivity) getContext()).dp(1.8f)); p.setColor(rgb | (on ? 0xCC000000 : 0x88000000)); c.drawCircle(cx, cy, r, p);
-            String[] icon = kind == NIGHT ? (on ? SvgIcon.SUN : SvgIcon.MOON) : kind == WHEEL ? SvgIcon.WHEEL : kind == SETTINGS ? SvgIcon.SLIDERS : kind == CAMERA ? SvgIcon.CAMERA : SvgIcon.RESET;
+            String[] icon = kind == NIGHT ? (on ? SvgIcon.SUN : SvgIcon.MOON) : kind == WHEEL ? SvgIcon.WHEEL : kind == SETTINGS ? SvgIcon.SLIDERS : kind == CAMERA ? SvgIcon.CAMERA : kind == RAIN ? SvgIcon.RAIN : SvgIcon.RESET;
             SvgIcon.draw(c, p, icon, cx, cy, r * 1.12f, col, 2.1f, true);
         }
     }
