@@ -101,7 +101,7 @@ static float rnd(uint32_t& s){ s = s * 1664525u + 1013904223u; return (s >> 8) /
 // The camera looks along +Z with its right vector = -X, so the player's left is +X (MSIDE = +1). Set MSIDE to -1 to put the bank on the other side.
 // Crest 0.4 .. 1.3 m above the grass (wavy along the road), flat-ish top ~17 m from the centre line, eases back into the grass by 36 m. Periods divide 7200 m, so the endless wrap never jumps.
 static const float MSIDE = 1.f;
-static const float LAND_W = 40.f;   // v620: ground on each side of the road, in metres from the asphalt edge; nothing beyond it
+static const float LAND_W = 90.f;   // v620: ground on each side of the road, in metres from the asphalt edge; nothing beyond it
 // v610: NO TREES, NO GRASS. true = no trees, tufts, bushes, flowers or forest line; the ground is bare dry earth instead of green grass. Set to false to bring the greenery back.
 static const bool NO_GREEN = true;
 // v102: EARTH_GROUND = false removes the yellow-brown soil beside the road: ground and bank are plain green grass colour (no soil texture). true = the old bare dry earth. Trees / tufts stay off (NO_GREEN).
@@ -113,7 +113,7 @@ static const bool FLAT = true;
 // v612: LEFT_BANK = true brings back ONLY the raised earth bank on the player's LEFT (the far hills stay off). BANK_K scales its height: 1 = old 0.4..1.3 m, 2 = about 0.8..2.6 m (like the video). Lower BANK_K for a smaller bank.
 // v616 ROAD LOOK: ROAD_WET 0..1 = damp / wet tarmac (darker, puddles that mirror the sky), ROAD_DUST 0..1 = dust and dirt blown to the road edges (0 = off for both).
 static const float ROAD_WET = 0.1f, ROAD_DUST = 0.15f;
-static const bool LEFT_BANK = true; static const float BANK_K = 5.0f;   // v117: BANK_K = 0 -> no raised earth on the left at all: the ground there is as low and flat as everywhere else (the fence, trees and shoulder stay, at ground level). Old look: 5.0 (crest about 2 .. 6.5 m)
+static const bool LEFT_BANK = false; static const float BANK_K = 5.0f;   // v117: BANK_K = 0 -> no raised earth on the left at all: the ground there is as low and flat as everywhere else (the fence, trees and shoulder stay, at ground level). Old look: 5.0 (crest about 2 .. 6.5 m)
 static float sm01(float a, float b, float x){ const float t = std::min(1.f, std::max(0.f, (x - a) / (b - a))); return t * t * (3.f - 2.f * t); }
 static float moundA(float z){ const float T = 6.2831853f; const float a = 0.90f + 0.08f * std::sin(T * z / 360.f) + 0.04f * std::sin(T * z / 100.f + 1.f); return BANK_K * a; }   // v119: crest about 3.9 .. 5.1 m; crest height, 0 at the sea crossings
 // cross-section 0..1 by distance d from the road centre: the toe starts 3 m further left than before (14.7 m), a long soft S-slope climbs to the crest at 28 m, then eases back down by 46 m
@@ -151,13 +151,12 @@ static void scenery(){
     std::vector<std::vector<V>> chunk((size_t)((LEN - S0) / DCH) + 1);
     for (float off = -7200.f; off < LEN; off += 7200.f){
         uint32_t sd = 9001u;
-        if (!NO_GREEN) for (float z0 = 0.f; z0 < 7200.f; z0 += 1.1f) for (int s = -1; s <= 1; s += 2){
-            const float z = z0 + off, lat = s * (11.5f - DL + rnd(sd) * rnd(sd) * 28.f), x = (float)cx(z) + lat, h = 0.18f + rnd(sd) * 0.4f, a = rnd(sd) * 6.28f, k = rnd(sd), fl = rnd(sd);
+        for (float z0 = 0.f; z0 < 7200.f; z0 += 1.1f) for (int s = -1; s <= 1; s += 2){   // dry golden grass beside the road
+            const float z = z0 + off, lat = s * (10.4f + rnd(sd) * rnd(sd) * 26.f), h = 0.22f + rnd(sd) * 0.45f, a = rnd(sd) * 6.28f, k = rnd(sd);
             if (z < S0 || z >= LEN) continue;
-            const size_t mark = gV.size(); const float yb = (s == (int)MSIDE) ? std::max(0.f, moundY(std::fabs(lat), z) + 0.34f) : 0.f;   // v607: grass sits on the earth bank
-            for (int i = 0; i < 3; i++) tuft(x + (i - 1) * 0.16f, z + (i & 1) * 0.2f, h * (1.f - 0.18f * i), 0.09f, a + i * 2.1f, (uint8_t)(88 + 55 * k), (uint8_t)(138 + 30 * k), 62, yb);
-            if (fl < 0.07f) tuft(x + 0.3f, z, h + 0.15f, 0.07f, a, 235, fl < 0.035f ? 210 : 235, fl < 0.035f ? 60 : 230, yb);
-            if (fl > 0.965f){ const float bx = x + s * 2.f; for (int i = 0; i < 26; i++){ const float aa = rnd(sd) * 6.28f, rr = rnd(sd) * 0.9f; tuft(bx + std::cos(aa) * rr, z + std::sin(aa) * rr, 1.15f - rr * 0.7f + rnd(sd) * 0.25f, 0.42f, rnd(sd) * 6.28f, (uint8_t)(48 + rnd(sd) * 30), (uint8_t)(92 + rnd(sd) * 35), 44, yb); } }
+            float nx, nz; nrm(z, nx, nz); const float x = (float)cx(z) + nx * lat, zz = z + nz * lat;
+            const size_t mark = gV.size();
+            for (int i = 0; i < 3; i++) tuft(x + (i - 1) * 0.16f, zz + (i & 1) * 0.2f, h * (1.f - 0.18f * i), 0.09f, a + i * 2.1f, (uint8_t)(176 + 50 * k), (uint8_t)(132 + 42 * k), (uint8_t)(66 + 26 * k));
             std::vector<V>& c = chunk[(size_t)((z - S0) / DCH)]; c.insert(c.end(), gV.begin() + mark, gV.end()); gV.resize(mark);
         }
     }
@@ -186,7 +185,7 @@ static void scenery(){
 }
 // v613 CHEVRON WARNING SIGNS (like the video): in every bend a row of black boards with yellow arrows stands on the OUTSIDE of the curve, every 12 m, facing the driver and pointing the way the road turns.
 // Bend side: x grows towards the player's LEFT (+n), so cdx rising = left bend = boards on the right, arrows point left. CHEV_R = bends tighter than this radius (m) get signs.
-static const bool CHEVRONS = true; static const float CHEV_R = 220.f, CHEV_STEP = 14.f, CHEV_OFF = RAIL + 1.0f;
+static const bool CHEVRONS = false; static const float CHEV_R = 220.f, CHEV_STEP = 14.f, CHEV_OFF = RAIL + 1.0f;
 static void chevrons(){
     if (!CHEVRONS) return;
     const uint8_t YR = 255, YG = 214, YB = 12;
@@ -228,7 +227,7 @@ static void fenceSoil(float z0, float z1){
     for (int j = 0; j < n; j++){ const float a = z0 + (z1 - z0) * j / n, b = z0 + (z1 - z0) * (j + 1) / n;
         for (int i = 0; i < 4; i++){ vert(a, i); vert(a, i + 1); vert(b, i + 1); vert(a, i); vert(b, i + 1); vert(b, i); } }
 }
-static const bool MESH_FENCE = true;   // true = bring the wire-mesh fence (and the earth heaped at its foot) back
+static const bool MESH_FENCE = false;   // true = bring the wire-mesh fence (and the earth heaped at its foot) back
 static void meshFence(){
     if (!LEFT_BANK || !MESH_FENCE) return;
     float L = FEN_STEP;
@@ -248,7 +247,7 @@ static void meshFence(){
 // picture (transparent between the branches, the shader discards those pixels). Planted thickly in several rows on both sides of the road, behind the guardrail / fence.
 // Independent from the old tree code (NO_GREEN still switches the old trees / tufts off). PINES = false removes the whole forest.
 // =====================================================================================================================================
-static const bool PINES = true;
+static const bool PINES = false;
 static std::vector<uint8_t> gPPix; static std::atomic<int> gPReady(0); static int gPW = 512, gPH = 1024;   // pine pictures are painted by a background thread (a few seconds on a phone) so loading / driving never stalls
 static std::vector<float> gP; static std::vector<GLint> gPStart; static GLuint gPProg = 0, gPVao = 0, gPVbo = 0, gPTex = 0, gPTpl = 0; static const float PCH = 100.f; static const int PINE_VARS = 4, PINE_LAYERS = 24;   // gP = one instance per tree: x, y(foot), z, height, half width, yaw, texture layer, tint (negative = mirrored)
 static float hsh(int x, int y, int s){ uint32_t h = (uint32_t)x * 374761393u + (uint32_t)y * 668265263u + (uint32_t)s * 2246822519u; h = (h ^ (h >> 13)) * 1274126177u; h ^= h >> 16; return (h & 0xFFFF) / 65535.f; }
@@ -833,7 +832,7 @@ static void build(){
     // v620: LAND_W metres of ground on each side of the road, measured from the asphalt edge (so a strip 2 x LAND_W wide that follows every bend); beyond it the world is empty.
     for (int sd3 = -1; sd3 <= 1; sd3 += 2) for (float z = S0 - 400.f; z < LEN + 400.f; ){
         const float L = adaptStep(z, 1.0f, 32.f, 1.f);
-        const bool a = ((int)std::floor(z / 300.f)) & 1; const uint8_t r = SAND_GROUND ? (a ? 208 : 218) : EARTH_GROUND ? (a ? 146 : 154) : (a ? 82 : 92), g = SAND_GROUND ? (a ? 184 : 194) : EARTH_GROUND ? (a ? 124 : 132) : (a ? 128 : 138), b = SAND_GROUND ? (a ? 136 : 146) : EARTH_GROUND ? (a ? 94 : 100) : (a ? 66 : 72);   // bare dry earth (grass when NO_GREEN is false)
+        const bool a = ((int)std::floor(z / 300.f)) & 1; const uint8_t r = SAND_GROUND ? (a ? 208 : 218) : EARTH_GROUND ? 172 : (a ? 82 : 92), g = SAND_GROUND ? (a ? 184 : 194) : EARTH_GROUND ? 132 : (a ? 128 : 138), b = SAND_GROUND ? (a ? 136 : 146) : EARTH_GROUND ? 76 : (a ? 66 : 72);   // bare dry earth (grass when NO_GREEN is false)
         const size_t first = gV.size(); ribbon(sd3 * (HW - 0.5f), sd3 * (HW + LAND_W), -0.35f, -0.35f, z, z + L, L, r, g, b); z += L;
         for (size_t k = first; k < gV.size(); k++) gV[k].a = EARTH_GROUND ? 200 : 0;   // v118: 200 (was 120) = the soil texture covers nearly all of the ground
     }
@@ -847,29 +846,16 @@ static void build(){
         for (size_t q = first; q < gV.size(); q++){ const size_t m = (q - first) % 6; gV[q].r = (m == 1 || m == 2 || m == 4) ? 255 : 0; gV[q].a = 8; }
     }
     // (v607: 2 lanes, so no extra lane dashes)
-    for (int s = -1; s <= 1; s += 2){
-        const float a = s > 0 ? RAIL : -RAIL, b = s > 0 ? RAIL + 0.12f : -RAIL - 0.12f;               // a = inner face, b = outer face
-        // v622 GALVANISED W-BEAM GUARDRAIL (like the photo): a wide corrugated steel beam on steel posts, standing on a concrete kerb strip. The corrugations, the splice joints (every 4 m), the bolts
-        // and the posts (every 2 m, cut out of a thin wall) are painted in the shader, so the whole rail is only a few flat strips. Flag in the vertex alpha: 2 beam, 3 beam top, 4 posts, 5 concrete.
-        auto flagged = [&](size_t first, uint8_t k){ for (size_t q = first; q < gV.size(); q++) gV[q].a = k; };
-        const float sg = (float)s;
-        size_t f0 = gV.size();   // one vertical strip per side: the shader paints beam (top), posts (bottom, gaps cut out) and reflectors
+    for (int s = -1; s <= 1; s += 2){   // wooden posts + two wires (the car still stops at RAIL, see collide)
+        const float off = s * (RAIL + 0.1f);
+        uint32_t sd = 4242u + s;
+        for (float z = S0; z < LEN; z += 4.f) obox(z, off, 0.07f, -0.35f, 0.85f + rnd(sd) * 0.2f, 0.07f, 84, 62, 44);
         for (float z = S0; z < LEN; ){
-            float L = adaptStep(z, 0.02f, 12.f, 0.5f);   // v119: fine panels (max 2 cm off the true curve, was 30 cm): the guardrail bends smoothly instead of in straight facets
-            ribbon(a, a, -0.35f, 0.88f, z, z + L, L, 196, 200, 206); z += L;
+            const float L = adaptStep(z, 0.05f, 8.f, 0.5f);
+            ribbon(off, off, 0.42f, 0.45f, z, z + L, L, 92, 84, 74);
+            ribbon(off, off, 0.70f, 0.73f, z, z + L, L, 92, 84, 74);
+            z += L;
         }
-        flagged(f0, 2);
-        for (float zb = S0; zb < LEN - 100.f; zb += 96.f){      // v626: yellow sponsor boards ("R R") and tyre walls behind the guardrail, 36 m board / 12 m gap / 24 m tyres / 24 m gap
-            const float off = sg * (RAIL + 0.45f);
-            const size_t f1 = gV.size(); ribbon(off, off, -0.35f, 1.25f, zb, zb + 36.f, 6.f, 250, 196, 20); flagged(f1, 9);
-            const size_t f2 = gV.size(); ribbon(off, off, -0.35f, 0.85f, zb + 48.f, zb + 72.f, 6.f, 30, 30, 30); flagged(f2, 10);
-        }
-        for (float z = S0; z < LEN; z += 320.f){                                                      // street lamps
-            obox(z, s * (11.8f - DL), 0.13f, -0.35f, 9.f, 0.13f, 150, 154, 160);
-            obox(z, s * (10.0f - DL), 1.9f, 8.8f, 9.f, 0.09f, 150, 154, 160);
-            obox(z, s * (8.9f - DL), 0.35f, 8.62f, 8.8f, 0.2f, 255, 240, 200);
-        }
-        for (float z = S0 + 50.f; z < LEN; z += 200.f) obox(z, s * (13.f - DL), 0.12f, -0.35f, 1.3f, 0.12f, 240, 240, 240);                    // 100 m marker posts
     }
     scenery();
     pines();
@@ -914,24 +900,22 @@ static void init(){
         "  soil *= 1.0 - 0.35 * (1.0 - smoothstep(0.30, 0.55, tC.a));\n"
         "  col = mix(col, soil, smoothstep(0.08, 0.58, vS + (tC.a - 0.5) * 0.55));\n"
         "  float lu = clamp(dot(col, vec3(0.3, 0.59, 0.11)) * 1.9, 0.35, 1.5); float p1 = n(q * 0.07 + 3.0), p2 = n(q * 0.6 + 9.0), nk = 1.0 - smoothstep(20.0, 60.0, vD);\n"
-        "  vec3 gc = mix(vec3(0.14, 0.30, 0.08), vec3(0.27, 0.47, 0.13), p1); gc = mix(gc, vec3(0.40, 0.33, 0.19), 0.22 * smoothstep(0.55, 0.85, p2));\n"
+        "  vec3 gc = mix(vec3(0.42, 0.29, 0.13), vec3(0.66, 0.50, 0.24), p1); gc = mix(gc, vec3(0.40, 0.27, 0.16), 0.40 * smoothstep(0.55, 0.85, p2));\n"
         "  col = gc * (0.45 + 0.65 * lu) * (1.0 + (n(q * 11.0) - 0.5) * 0.5 * nk); }\n"
         "vec3 nn = vec3(0.0, 1.0, 0.0); if (uRefl > 0.5){ vec3 c3 = cross(dFdx(vW), dFdy(vW)); float cl = length(c3); if (cl > 1e-9){ nn = c3 / cl; if (nn.y < 0.0) nn = -nn; } }\n"
         "bool road = int(vS * 255.0 + 0.5) == 8;\n"
         "if (road){ float lt = (vC.r - 0.5) * 17.0, al = abs(lt), fw = max(fwidth(lt), 0.001);\n"
-        "  col = vec3(0.251, 0.259, 0.278);\n"
+        "  col = vec3(0.40, 0.41, 0.42);\n"
         "  col = mix(col, vec3(0.92), 1.0 - smoothstep(0.09, 0.09 + fw, abs(al - 6.75)));\n"
-        "  if (al > 6.8){ float bend = 0.0; for (int i = -1; i <= 1; i++){ float zc = vW.z + float(i) * 18.0; float x0 = cxg(zc - 6.0), x1 = cxg(zc), x2 = cxg(zc + 6.0); float sl = (x2 - x0) / 12.0; bend = max(bend, abs(x2 - 2.0 * x1 + x0) / 36.0 / pow(1.0 + sl * sl, 1.5)); }\n"   // racing kerbs only in the corners (radius < 220 m, plus 18 m before / after)
-        "    if (bend > 1.0 / 220.0){ vec3 kc = mod(floor(vW.z / 2.0), 2.0) > 0.5 ? vec3(0.80, 0.10, 0.08) : vec3(0.93);\n"
-        "      col = mix(col, kc, smoothstep(6.86 - fw, 6.86 + fw, al) * (1.0 - smoothstep(7.95 - fw, 7.95 + fw, al))); } }\n"
+        "  col = mix(col, vec3(0.98, 0.74, 0.10), 1.0 - smoothstep(0.08, 0.08 + fw, abs(al - 0.19)));\n"
         "  }\n"
         "if (vS > 0.05 && wy < 0.07){ float lat = vW.x - cxg(vW.z); float dr = abs(lat) - 8.5; vec2 w = vW.xz;\n"
         "  float nearK = 1.0 - smoothstep(20.0, 70.0, vD);\n"
         "  float pt = n(w * 0.045) * 0.6 + n(w * 0.21) * 0.4; col *= 0.86 + 0.34 * pt;\n"
         "  col = mix(col, col * vec3(1.10, 0.97, 0.80), smoothstep(0.45, 0.70, n(w * 0.09 + 7.0)) * 0.5);\n"
         "  float streak = n(vec2(dr * 0.7, vW.z * 0.035)); col *= 1.0 - 0.14 * streak * (1.0 - smoothstep(2.0, 18.0, dr));\n"
-        "  float gk = 1.0 - smoothstep(2.6, 4.8, dr);\n"
-        "  col = mix(col, vec3(0.50, 0.47, 0.42) * (0.8 + 0.4 * n(w * 6.0)), gk * 0.85);\n"
+        "  float gk = 1.0 - smoothstep(0.7, 1.7, dr);\n"
+        "  col = mix(col, vec3(0.46, 0.45, 0.43) * (0.8 + 0.4 * n(w * 6.0)), gk * 0.85);\n"
         "  if (uRefl > 0.5){\n"
         "    float peb = n(w * 15.0); col = mix(col, col * 1.45 + 0.04, smoothstep(0.66, 0.78, peb) * gk * nearK);\n"
         "    col *= 1.0 - 0.28 * (1.0 - smoothstep(0.18, 0.30, n(w * 15.0 + 3.7))) * gk * nearK;\n"
