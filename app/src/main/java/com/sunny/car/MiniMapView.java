@@ -360,6 +360,7 @@ import javax.microedition.khronos.opengles.GL10;
             c.save(); clip.reset(); if (sq) clip.addRoundRect(sqR, cr, cr, Path.Direction.CW); else clip.addCircle(cx, cy, r, Path.Direction.CW); c.clipPath(clip);
             p.setStyle(Paint.Style.FILL); p.setColor(0xFF122C3E); c.drawPaint(p);          // open sea beyond the pictures
             final Bitmap sw = satWide, sc = satCore;
+            c.concat(m);   // world metres -> screen: the picture moves and turns with the car
             if (sw != null) c.drawBitmap(sw, null, wideR, satP);
             if (sc != null) c.drawBitmap(sc, null, coreR, satP);
             // roads, tracks and the Greenland bridge are part of the picture itself (painted into it once, see bakeRoads): nothing is redrawn as lines, so zooming only scales the image
