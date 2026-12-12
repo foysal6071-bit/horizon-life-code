@@ -8,7 +8,6 @@
 #include "car_core.h"
 #include "sun_light.h"
 #include "weather.h"       // rain, wet road, fog, golden sunset light (Settings > Graphics > Weather)
-#include "rain_fx.h"        // low-cost animated rain streaks (all maps)
 #include "shadow.h"        // v456: sun shadow map
 #include "post.h"          // bloom + colour grading + vignette (off-screen scene -> one full-screen pass)
 #include "night.h"           // night mode + headlight light pool (ported from the HTML game)
@@ -278,7 +277,8 @@ static void loadCarModel(AAssetManager* am, int id){
     if (id == 2){}
     else if (id == 1){ TyreFx::gExBack = 1.22; TyreFx::gExSide = 0.46; TyreFx::gExUp = 0.36; }   // v119c: where the backfire flames leave the tailpipes (Jaguar: mouths x = -2.52, rear axle x = -1.30)
     else { TyreFx::gExBack = 0.70; TyreFx::gExSide = 0.70; TyreFx::gExUp = 0.29; }          // R8 (v126c): mouths x = -2.10 (v129), 0.70 m from the centre line, 0.30 m high; rear axle x = -1.40
-    if (id == 2){ TyreFx::gExBack = 0.93; TyreFx::gExSide = 0.60; TyreFx::gExUp = 0.27; }   // GT-R Nismo: quad pipes, mouths ~ x = -2.33, rear axle x = -1.40
+    TyreFx::gExBack2 = 0; TyreFx::gExSide2 = 0;   // only the GT-R has a second pair of tailpipes
+    if (id == 2){ TyreFx::gExBack = 0.93; TyreFx::gExSide = 0.585; TyreFx::gExUp = 0.27; TyreFx::gExBack2 = 0.885; TyreFx::gExSide2 = 0.723; }   // GT-R Nismo: 4 tailpipes measured in gtr.bin: inner pair z = +-0.585 (mouth x = -2.29), outer pair z = +-0.723 (mouth x = -2.245), rear axle x = -1.40
     if (id == 2){ NightGL::LAMP_X = 2.10f; NightGL::LAMP_Y = 0.62f; NightGL::LAMP_Z = 0.75f; }   // GT-R head-lamp centres
     else if (id == 1){ NightGL::LAMP_X = 1.93f; NightGL::LAMP_Y = 0.60f; NightGL::LAMP_Z = 0.71f; }   // Jaguar head-lamp centres (measured from the lamp meshes)
     else { NightGL::LAMP_X = 2.04f; NightGL::LAMP_Y = 0.595f; NightGL::LAMP_Z = 0.75f; }
@@ -312,7 +312,6 @@ static void initLobbyStage(AAssetManager* am){
     SkyGL::init();                                           // sky pictures were handed over by Java (nSkyImg) before this call
     { gLoadPct = 10; loadLog(10); }
     NightGL::init();
-    RainFX::init();                                      // shared rain renderer: works on Horizon Valley, Highway and Low Poly
     { gLoadPct = 20; loadLog(20); }
     loadCarModel(am, CarGL::gPendingCar);   // HTML car materials + separate wheels (R8 or Jaguar, as chosen in the lobby)
     { gLoadPct = 26; loadLog(26); }
@@ -353,14 +352,13 @@ static void buildValleyWorld(AAssetManager* am){
     { gLoadPct = 64; loadLog(64); }
     BridgeGL::gSoilAsset = readAsset(am, "soil_det.rgba");
         BridgeGL::gGrassAsset = readAsset(am, "grass_det.rgba");
-    BridgeGL::gGrassEtcAsset = readAsset(am, "grass_det.etc2");
     BridgeGL::init();                                        // river bed (with the hills) + water + bridges (needs the road textures)
     if (TreeGL::gCoDone) TreeGL::snapTrees();
     { gLoadPct = 70; loadLog(70); }
     { gLoadPct = 76; loadLog(76); }
     { gLoadPct = 82; loadLog(82); }
     Bridge::gExtraLift = [](double x, double z){ return std::max((double)Strait::lift(x, z), Farm::viaLift(x, z)); }; Strait::init();                                          // v463: bridge to Greenland
-    { const vector<char> w = readAsset(am, "sea_water.rgba"); TerrainGL::gSeaImgData.assign(w.begin(), w.end()); TerrainGL::gSeaEtc2Data = readAsset(am, "sea_water.etc2"); }   // RGB-only sea water: ETC2 with raw fallback
+    { const vector<char> w = readAsset(am, "sea_water.rgba"); TerrainGL::gSeaImgData.assign(w.begin(), w.end()); }   // 2D sea water image
     { gLoadPct = 87; loadLog(87); }
     { gLoadPct = 88; loadLog(88); }                                       // chalet + church models (2 instanced draw calls)
     { gLoadPct = 92; loadLog(92); }
@@ -803,7 +801,9 @@ JNIEXPORT void JNICALL Java_com_sunny_car_MainActivity_nDraw(JNIEnv*, jclass){
         }
         if (gyAir){
             gyV -= 18 * dt; carGy += gyV * dt;
-            if (carGy <= gRide){ carGy = gRide; gyAir = false; if (gyV - gGroundVs < -9) gCar.speed *= 0.96; gyV = clampd(gGroundVs, -35.0, 12.0); }   // landing penalty by the speed RELATIVE to the ground
+            if (carGy <= gRide){ carGy = gRide; gyAir = false; const double imp = std::max(0.0, gGroundVs - gyV); gCar.landImpact = imp;   // fall speed RELATIVE to the ground: drives the suspension crash, the bounce and the dust (car_render.h, tyre_fx.h)
+                if (imp > 8) gCar.speed *= 1.0 - std::min(0.06, (imp - 8) * 0.004);   // a soft penalty that grows with the impact (max 6 %)
+                gyV = clampd(gGroundVs, -35.0, 12.0); }   // landing penalty by the speed RELATIVE to the ground
         }
         tRoll += ((gyAir ? 0 : tRollT) - tRoll) * (1 - exp(-16 * dt));
     }
@@ -843,7 +843,7 @@ JNIEXPORT void JNICALL Java_com_sunny_car_MainActivity_nDraw(JNIEnv*, jclass){
       for (int i = 0; i < 4; i++){ fx[i] = wc[i];                                          // wheels in the river: spray at the water surface
           if (gMap == 0 && !wc[i].onDeck && !gyAir && Terrain::driveH(wc[i].x, wc[i].z) < River::WATER_Y - 0.05){ fx[i].y = River::WATER_Y; fx[i].water = 1.0; fx[i].onRoad = true; fx[i].onTrack = false; wet = true; } }
       if (wet){ RiverLife::wake((float)gCar.x, (float)gCar.z, (float)gCar.heading, (float)gCar.speed); gCar.speed *= std::max(0.0, 1.0 - 0.35 * dt); }   // + water drag
-      TyreFx::update(gCar, dt, fx, wf, wl, gyAir); }   // skid marks / smoke / dust from the real slip + surface of every tyre
+      TyreFx::update(gCar, dt, fx, wf, wl, gyAir); gCar.landImpact = 0; }   // skid marks / smoke / dust from the real slip + surface of every tyre
     NightGL::update(dt);   // + suspension springs, wheel roll / steer, brake light
     NetPlay::collide(gCar, dt);                                  // friends' cars are solid: no driving through each other
     if (gMap == 4){ LowPoly::collide(gCar, dt); Race::update(dt, gCar.x, gCar.z); } else if (gMap == 1) StraightMap::collide(gCar, dt); else {
@@ -1203,7 +1203,6 @@ JNIEXPORT void JNICALL Java_com_sunny_car_MainActivity_nDraw(JNIEnv*, jclass){
         Post::saveWorldDepth();   // TAAU: keep the world's depth before the cabin pass wipes it
         CarGL::drawCabin(VPc, Mdl, eye, gCar, NightGL::night, gCamMode, gWheelRad);
     }
-    if (!postOn) RainFX::draw(tSec, Quality::level);              // rain remains available on devices / presets without post-processing
     if (postOn){   // weather inputs for the post pass: camera basis (same convention as the sky), where the sun is on screen
         float f[3] = {ctr[0] - eye[0], ctr[1] - eye[1], ctr[2] - eye[2]}; { const float l = sqrtf(f[0]*f[0] + f[1]*f[1] + f[2]*f[2]); if (l > 0) for (int i = 0; i < 3; i++) f[i] /= l; }
         const float rt[3] = {V[0], V[4], V[8]}, up[3] = {V[1], V[5], V[9]};   // real camera basis (the cockpit camera rolls with the car)
@@ -1215,7 +1214,6 @@ JNIEXPORT void JNICALL Java_com_sunny_car_MainActivity_nDraw(JNIEnv*, jclass){
         const float cx = VP[0]*sx + VP[4]*sy + VP[8]*sz + VP[12], cy = VP[1]*sx + VP[5]*sy + VP[9]*sz + VP[13], cw = VP[3]*sx + VP[7]*sy + VP[11]*sz + VP[15];
         if (cw > 0.01f){ Post::sunUV[0] = cx / cw * 0.5f + 0.5f; Post::sunUV[1] = cy / cw * 0.5f + 0.5f; Post::sunUV[2] = min(1.f, max(0.f, (f[0]*Weather::sunDir[0] + f[1]*Weather::sunDir[1] + f[2]*Weather::sunDir[2] + 0.1f) * 2.5f)); }
         else Post::sunUV[2] = 0.f;
-        RainFX::draw(tSec, Quality::level);                      // rain is composited into the scene before grading / TAAU
         Post::end(gW, gH);                                       // bloom + grading + vignette + weather
     }
 }

@@ -33,6 +33,7 @@ struct CarState {
     double throttle = 0, brake = 0, ax = 0, ay = 0, axS = 0, revTimer = 0;
     int gear = 1; double rpm = 900, shiftT = 0, ayLim = 9, hb = 0, drift = 0, fd = 0, slope = 0;
     bool reverse = false, braking = false, handOn = false;
+    double landImpact = 0;   // m/s: how hard the car hit the ground at this touchdown (set by native-lib the frame it lands, 0 otherwise)
     double nos = 1, nosAct = 0, nosPause = 0;   // N2O tank 0..1, boost activity 0..1 (smoothed), refill delay
     double yawS = 0;                  // slow-filtered yaw rate (CarX drift damper)
     double aFr = 0, aRr = 0;          // relaxed (lagged) front / rear tyre slip angles

@@ -623,12 +623,16 @@ static void update(const CarState& S, double dt, bool air, double pitchS, double
         suspPitchV += (W*W*(pt - suspPitch) - 2*Z*W*suspPitchV) * dt; suspPitch += suspPitchV * dt;
     }
     {   // heave: aero downforce presses the car down at speed, hard cornering compresses it, a landing makes it bounce (under-damped spring)
-        const double W = 11, Z = 0.5, vn = std::min(fabs(S.speed) / 55.0, 1.3);
+        static double landBoost = 0;   // 0..1 after a hard landing: the springs are softer for a moment, so the body bounces 1 - 2 times (Forza Horizon style)
+        landBoost *= exp(-1.6 * dt);
+        const double W = 11, Z = 0.5 - 0.17 * landBoost, vn = std::min(fabs(S.speed) / 55.0, 1.3);
         const double ht = -0.014 * vn * vn - 0.006 * std::min(fabs(S.ay) / 9.81, 1.2);
-        if (lastAir && !air){ suspHeaveV -= 2.0; suspPitchV -= 0.25 * clampd(S.speed / 40.0, 0, 1.5); }
+        if (lastAir && !air){   // touchdown: the harder the fall, the deeper the springs crash (down to the bump stops), the harder the nose dips and the longer the rebound
+            const double k = clampd(S.landImpact, 0.0, 34.0);
+            suspHeaveV -= 0.5 + 0.12 * k; suspPitchV -= 0.10 * clampd(S.speed / 40.0, 0, 1.5) + 0.03 * k; landBoost = std::max(landBoost, clampd(k / 20.0, 0.0, 1.0)); }
         lastAir = air;
         suspHeaveV += (W*W*(ht - suspHeave) - 2*Z*W*suspHeaveV) * dt; suspHeave += suspHeaveV * dt;
-        suspHeave = clampd(suspHeave, -0.09, 0.03);
+        suspHeave = clampd(suspHeave, -0.14, 0.05);   // 14 cm of spring travel (was 9): a big drop bottoms out, a small hop does not
     }
     {   // wheels roll with the speed of the contact patch along the wheel; the rears slow a little in a drift
         const double sa = S.steerAngle, CG_A = Veh::LA;
@@ -643,9 +647,9 @@ static void update(const CarState& S, double dt, bool air, double pitchS, double
         const int ns = std::min(6, std::max(1, (int)std::ceil(dt / 0.008))); const double h = dt / ns, W = 26, Z = 0.55;
         for (int i = 0; i < 4; i++){
             const double fF = wC[i][0], lL = -wC[i][2];
-            const double tgt = air ? -0.075 : clampd(fF * sinP - lL * sinR + 0.003 - suspHeave, -0.075, 0.10);
+            const double tgt = air ? -0.075 : clampd(fF * sinP - lL * sinR + 0.003 - suspHeave, -0.075, 0.15);
             for (int k = 0; k < ns; k++){ wheelV[i] += (W*W*(tgt - wheelZ[i]) - 2*Z*W*wheelV[i]) * h; wheelZ[i] += wheelV[i] * h; }
-            wheelZ[i] = clampd(wheelZ[i], -0.09, 0.12); wheelComp[i] = (float)wheelZ[i];
+            wheelZ[i] = clampd(wheelZ[i], -0.09, 0.16); wheelComp[i] = (float)wheelZ[i];
         }
     }
     {   // brake discs: heat up under hard braking at speed (fronts do most of the work), cool down in the air stream

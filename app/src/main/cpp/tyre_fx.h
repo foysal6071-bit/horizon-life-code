@@ -76,6 +76,7 @@ struct Puff { float x, y, z, vx, vy, vz, age, life, s0, s1, a0, r, g, b, seed, g
 static const int PUFF_CAP = 4000; static Puff gPuff[PUFF_CAP]; static int gPuffN = 0; static double gAcc[4] = {0, 0, 0, 0}, gAccW[4][4] = {}, gRipAcc[4] = {0, 0, 0, 0}; static float gPrevW[4] = {0, 0, 0, 0}; static float smokeK = 1.f;   // smokeK: Super smooth = fewer smoke / dust puffs (1 = normal)
 static uint32_t gRng = 12345u;
 static double gExBack = 1.00, gExSide = 0.36, gExUp = 0.36;   // v119c: where the tailpipe mouths are, measured from the rear tyres' contact points (metres back / sideways / up); set per car by native-lib
+static double gExBack2 = 0, gExSide2 = 0;   // second (outer) pair of tailpipes, same units; gExSide2 = 0 = the car has only one pair. GT-R Nismo: 4 pipes (set by native-lib loadCarModel)
 static float rnd(){ gRng = gRng * 1664525u + 1013904223u; return (gRng >> 8) / 16777216.f; }
 
 static void init(){
@@ -134,6 +135,20 @@ static void update(const CarState& S, double dt, const Contact* w, const double*
                         (S.gear > 0 && S.gear <= 3 && sp < 30) ? clampd((S.rearUse - 0.78) / 0.14, 0, 1) * S.throttle : 0.0);              // power wheelspin: the rear tyres are at their friction limit under power
     const double c = clampd(S.ay / 6, -1, 1), sH = std::sin(S.heading), cH = std::cos(S.heading); double sWater = 0;
     WaterFx::update((float)dt);
+    {   // touchdown after a fall: a ring of dust / road haze bursts out of every tyre, bigger the harder the car hits (not in water: the splash covers that)
+        static bool lastAirL = false;
+        if (lastAirL && !air && S.landImpact > 4.0){
+            const double I = clampd((S.landImpact - 4.0) / 18.0, 0.15, 1.0);
+            for (int i = 0; i < 4; i++){ const Contact& k = w[i]; if (k.water > 0.4) continue;
+                const bool hard = k.onRoad || k.onDeck;
+                const float r = hard ? 0.62f : (k.onTrack ? 0.64f : 0.50f), g = hard ? 0.62f : (k.onTrack ? 0.56f : 0.52f), b = hard ? 0.60f : (k.onTrack ? 0.42f : 0.36f);
+                const int n = 6 + (int)(16 * I);
+                for (int q = 0; q < n; q++){ const double a = 6.2831853 * rnd(), v = (1.2 + 4.2 * I) * (0.4 + 0.6 * rnd()); const float tone = 0.88f + 0.22f * rnd();
+                    emit(k.x + std::cos(a) * 0.25, k.y + 0.08, k.z + std::sin(a) * 0.25, std::cos(a) * v, std::sin(a) * v, 0.9 + 0.9 * rnd(), 0.5, 2.0 + 1.8 * I, (0.30 + 0.28 * I) * (hard ? 0.7 : 1.0), r * tone, g * tone, b * tone, 0.5f, 0.35f); }
+            }
+        }
+        lastAirL = air;
+    }
     for (int i = 0; i < 4; i++){
         const bool front = fl[i] > 0, left = ll[i] > 0;
         double m = front ? std::max(latF, 0.45 * hard) : std::max(std::max(latR, 0.9 * S.hb * (sp > 5 ? 1 : 0)), std::max(0.35 * hard, 0.5 * spin));
@@ -265,12 +280,12 @@ static void update(const CarState& S, double dt, const Contact* w, const double*
         if ((big || small) && bn > 0){
             bx /= bn; bz /= bn; by /= bn;
             const double fx = sH, fz = cH, lx = cH, lz = -sH;                         // forward / left of the car
-            const double hot = big ? 1.0 : 0.65; const int cnt = big ? 10 : 4;
-            const double ps = 0.70;   // v-new: the whole pop flame is smaller (length, width and number of sprites); 1.0 = the old size
+            const double hot = big ? 1.0 : 0.65; const int cnt = big ? 16 : 7;
+            const double ps = 0.35;   // pop flame size (length, width): half of before (was 0.70); the sprite counts below are raised so the smaller flame is denser
             const double blue = 0.0;   // sparks are always orange-hot
-            for (int side = -1; side <= 1; side += 2){
+            for (int pp = 0; pp < 4; pp++){ const int side = (pp & 1) ? 1 : -1; const bool outer = pp >= 2; if (outer && gExSide2 <= 0) continue; const double eBack = outer ? gExBack2 : gExBack, eSide = outer ? gExSide2 : gExSide;   // pp 0,1 = inner pair (left, right), pp 2,3 = outer pair
                 if (!big && rnd() < 0.35) continue;                                   // crackles: the two pipes do not always fire together
-                const double px = bx - fx * gExBack + lx * gExSide * side, pz = bz - fz * gExBack + lz * gExSide * side, py = by + gExUp;   // v119: exactly the mouths of the R8's two tailpipes (car_render.h exhaustBuild)
+                const double px = bx - fx * eBack + lx * eSide * side, pz = bz - fz * eBack + lz * eSide * side, py = by + gExUp;   // v119: exactly the mouths of the R8's two tailpipes (car_render.h exhaustBuild)
                 // v119b realistic pop: a narrow jet shot straight out of the pipe along its axis (backwards, slightly down), thin and bright at the mouth, wider + paler + fading along the jet;
                 // then hot sparks that fly out and fall, and a puff of dark smoke that hangs behind the pipe
                 const double jet = (big ? 7.0 : 4.5) * ps * (0.8 + 0.4 * rnd());
@@ -280,7 +295,7 @@ static void update(const CarState& S, double dt, const Contact* w, const double*
                           -fx * jet * 0.25, 0.05 * rnd(), -fz * jet * 0.25,
                           0.07 + 0.05 * rnd(), (0.13 - 0.05 * f) * ps, (0.10 - 0.03 * f) * ps, hot * (1.0 - 0.3 * f), 1.0);
                 }
-                const int no = big ? 8 : 3;
+                const int no = big ? 14 : 5;
                 for (int q = 0; q < no; q++){                                         // 2) orange fire: starts where the blue ends, bursts outward, swells and curls up
                     const double f = rnd(), back = ((big ? 0.30 : 0.22) + (big ? 0.55 : 0.25) * f) * ps, v = jet * (0.35 + 0.35 * rnd());
                     const double wob = (rnd() - .5) * (0.5 + 1.4 * f);
@@ -288,7 +303,7 @@ static void update(const CarState& S, double dt, const Contact* w, const double*
                           -fx * v + lx * wob, -0.1 + 0.6 * rnd(), -fz * v + lz * wob,
                           0.08 + 0.14 * rnd(), (0.09 + 0.08 * f) * ps, ((big ? 0.36 : 0.20) + 0.22 * rnd()) * ps, hot * (1.0 - 0.55 * f), 0.0);
                 }
-                const int ns = big ? 5 : 2;
+                const int ns = big ? 8 : 3;
                 for (int q = 0; q < ns; q++){                                         // sparks: tiny bright specks, thrown out of the jet, falling under gravity
                     const double sp = 5.0 + 9.0 * rnd();
                     emitW(px - fx * 0.02, py + (rnd() - .5) * 0.03, pz - fz * 0.02, - fx * sp + lx * (rnd() - .5) * 2.4 * side, 0.6 + 1.6 * rnd(), - fz * sp + lz * (rnd() - .5) * 2.4 * side,
@@ -307,8 +322,8 @@ static void update(const CarState& S, double dt, const Contact* w, const double*
             bx /= bn; bz /= bn; by /= bn;
             const double fx = sH, fz = cH, lx = cH, lz = -sH, k = std::min(1.0, S.nosAct);
             nosAcc += dt * 140.0; const int n = (int)nosAcc; nosAcc -= n;                   // ~140 flame sprites per second per pipe
-            for (int side = -1; side <= 1; side += 2){
-                const double px = bx - fx * gExBack + lx * gExSide * side, pz = bz - fz * gExBack + lz * gExSide * side, py = by + gExUp;
+            for (int pp = 0; pp < 4; pp++){ const int side = (pp & 1) ? 1 : -1; const bool outer = pp >= 2; if (outer && gExSide2 <= 0) continue; const double eBack = outer ? gExBack2 : gExBack, eSide = outer ? gExSide2 : gExSide;   // pp 0,1 = inner pair (left, right), pp 2,3 = outer pair
+                const double px = bx - fx * eBack + lx * eSide * side, pz = bz - fz * eBack + lz * eSide * side, py = by + gExUp;
                 for (int q = 0; q < n; q++){
                     const double f = rnd(), jet = 11.0 * (0.8 + 0.4 * rnd()) * k, back = -0.03 + 0.30 * f;
                     emitF(px - fx * back + lx * (rnd() - .5) * 0.02, py + (rnd() - .5) * 0.02, pz - fz * back + lz * (rnd() - .5) * 0.02,
@@ -328,8 +343,8 @@ static void update(const CarState& S, double dt, const Contact* w, const double*
             bfSmoke -= dt; wait += dt; bfPuff -= dt;
             if (wait > 0.10 && bfPuff <= 0){                                           // starts ~0.1 s after the pop
                 bfPuff = 0.05; bx /= bn; bz /= bn; by /= bn;
-                for (int side = -1; side <= 1; side += 2){
-                    const double px = bx - sH * (gExBack + 0.08) + cH * gExSide * side, pz = bz - cH * (gExBack + 0.08) - sH * gExSide * side;
+                for (int pp = 0; pp < 4; pp++){ const int side = (pp & 1) ? 1 : -1; const bool outer = pp >= 2; if (outer && gExSide2 <= 0) continue; const double eBack = outer ? gExBack2 : gExBack, eSide = outer ? gExSide2 : gExSide;   // pp 0,1 = inner pair (left, right), pp 2,3 = outer pair
+                    const double px = bx - sH * (eBack + 0.08) + cH * eSide * side, pz = bz - cH * (eBack + 0.08) - sH * eSide * side;
                     emit(px, by + gExUp, pz, -sH * (0.8 + rnd()) + (rnd() - .5) * 0.4, -cH * (0.8 + rnd()) + (rnd() - .5) * 0.4,
                          0.6 + 0.5 * rnd(), 0.08, 0.45 + 0.30 * rnd(), 0.22, 0.30f, 0.30f, 0.32f, 0.30f, 0.45f);
                 }
