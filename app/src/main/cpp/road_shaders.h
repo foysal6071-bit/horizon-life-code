@@ -114,10 +114,18 @@ void main(){
   float lane = abs(abs(u) - hw * 0.5);                                                // distance from a lane centre
   float wheel = exp(-pow((lane - 0.85) / 0.42, 2.0)) * (0.55 + 0.45 * f1.g) * jn;
   float wheel2 = exp(-pow(lane / 0.30, 2.0)) * 0.5 * f2.b * jn;                            // oil drip between the wheels
-  alb *= 1.0 - (0.15 + 0.12 * FH) * wheel - 0.06 * wheel2;                                         // darker, polished tyre tracks in both lanes
+  // Standing water covers the rubber: do not let the dark wheel-path albedo show through puddles.
+  float tyreWater = 0.0;
+  if (uWet > 0.001 && dist < 260.0){
+    float tyrePuddleNoise = aFg(rw / 31.0 + 0.19, 1.0 / 31.0).r * 0.65 + aFg(rw / 9.0 + 0.71, 1.0 / 9.0).g * 0.35;
+    tyreWater = smoothstep(0.54 - 0.07 * wheel, 0.61 - 0.07 * wheel, tyrePuddleNoise) * uWet
+              * (1.0 - smoothstep(0.0, 0.5, edgeD) * 0.8) * (1.0 - smoothstep(60.0, 220.0, dist) * 0.6);
+  }
+  float dryWheel = wheel * (1.0 - tyreWater);
+  alb *= 1.0 - (0.15 + 0.12 * FH) * dryWheel - 0.06 * wheel2;                              // tyre marks only on exposed asphalt
   {   // video look: cool dark-grey tarmac, long thin dark tyre lines running along the road, soft lighter dusty patches
     float tyreL = 0.5, dustP = 0.5; if (!farPix){ tyreL = aFg(vec2(vAux.x / 42.0, u / 0.55) + 0.7, 1.0 / 42.0).r; dustP = aFg(rw / 23.0 + 0.2, 1.0 / 23.0).b; }
-    float tl = smoothstep(0.55, 0.78, tyreL) * (1.0 - smoothstep(40.0 * sc, 170.0 * sc, dist)) * jn;
+    float tl = smoothstep(0.55, 0.78, tyreL) * (1.0 - smoothstep(40.0 * sc, 170.0 * sc, dist)) * jn * (1.0 - tyreWater);
     alb *= mix(vec3(1.0), vec3(0.90, 0.90, 0.95), 0.6);
     alb *= 1.0 - 0.28 * tl;
     alb = mix(alb, alb * 1.18, smoothstep(0.55, 0.80, dustP) * 0.5);
@@ -184,7 +192,7 @@ void main(){
     if (dist < 100.0 * sc){
       float rf = 1.0 - smoothstep(60.0 * sc, 100.0 * sc, dist);
       float streak = textureGrad(uFbm, vec2(u * 0.23, vAux.x * 0.0045), vec2(aa * 0.23, 0.0), vec2(0.0, aaS * 0.0045)).r;
-      alb *= 1.0 - 0.20 * wheel * smoothstep(0.42, 0.68, streak) * rf;
+      alb *= 1.0 - 0.20 * dryWheel * smoothstep(0.42, 0.68, streak) * rf;
       float blot = aFg(rw / 23.0 + 0.19, 1.0 / 23.0).b;
       alb *= mix(vec3(1.0), mix(vec3(0.90, 0.91, 0.94), vec3(1.10, 1.07, 1.01), smoothstep(0.32, 0.68, blot)), 0.85 * rf);
     }
