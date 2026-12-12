@@ -823,7 +823,7 @@ JNIEXPORT void JNICALL Java_com_sunny_car_MainActivity_nDraw(JNIEnv*, jclass){
             const bool bridgeSnap = rsx > 1300.0 && (rsx > 2880.0 || std::fabs(rsz) < 60.0);
             const double dpx = rsx - gCar.x, dpz = rsz - gCar.z;
             bool land = false;
-            if (rsx > 4300.0) land = std::hypot((rsx - 4765.0) / 390.0, rsz / 478.0) < 0.85;
+            if (rsx > 4300.0) land = std::hypot((rsx - 5047.0) / 675.0, rsz / 828.0) < 0.85;
             else if (rsx < 2800.0) land = Terrain::seaD(rsx, rsz) < -60.0 && Terrain::coastDist(rsx, rsz) < -60.0 && Terrain::lakeDn(rsx, rsz) > 1.15 && std::fabs(River::riverSd(rsx, rsz)) > 30.0;
             if (!bridgeSnap && land && std::hypot(dpx, dpz) > 30.0){ gCar.x = rsx; gCar.z = rsz; }
         }

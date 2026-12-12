@@ -55,11 +55,11 @@ import javax.microedition.khronos.opengles.GL10;
         final java.util.ArrayList<float[]> marks = new java.util.ArrayList<>(); float lastTx, lastTy;   // v417: player markers (world x, z), max 20
         float zoom = 1f, panX, panZ, curS = 0.1f, curR = 4300f, downX, downY, lastX, lastY; boolean moved; android.view.ScaleGestureDetector sgd;   // pinch zoom + drag on the open map
         float smallZoom = 1f, lfx, lfy, fvx, fvy; boolean pinched; long flT; android.view.VelocityTracker vt;   // v599: pinch on the small map, focal-point zoom, two-finger pan, fling
-        static final float WIDE_CX = 1045f;
+        static final float WIDE_CX = 1350f;
         // v599: keep the open map inside the world (small margin), so a swipe can never drag it off into empty space
         void clampPan() {
             float R = 4300f / zoom, m = R * 0.35f;
-            float xl = -3000f + R - m, xh = 5400f - R + m, zl = -3000f + R - m, zh = 3000f - R + m;
+            float xl = -3000f + R - m, xh = 6100f - R + m, zl = -3000f + R - m, zh = 3000f - R + m;
             float cxW = WIDE_CX + panX; cxW = xl > xh ? WIDE_CX : Math.max(xl, Math.min(xh, cxW)); panX = cxW - WIDE_CX;
             panZ = zl > zh ? 0f : Math.max(zl, Math.min(zh, panZ));
         }
@@ -227,7 +227,7 @@ import javax.microedition.khronos.opengles.GL10;
         }
         // ---- satellite picture, painted natively from the real world: a wide one (island + Greenland) and a sharper one of the middle ----
         volatile Bitmap satWide, satCore; boolean satStarted;
-        final RectF wideR = new RectF(-3000f, -3000f, 5400f, 3000f), coreR = new RectF(-1600f, -1600f, 1600f, 1600f);
+        final RectF wideR = new RectF(-3000f, -3000f, 6100f, 3000f), coreR = new RectF(-1600f, -1600f, 1600f, 1600f);
         final Paint satP = new Paint(Paint.FILTER_BITMAP_FLAG);
         Bitmap satellite(int w, int h, RectF a, boolean core) {
             int[] px = MainActivity.nMapSatellite(w, h, a.left, a.top, a.right, a.bottom);
@@ -257,7 +257,7 @@ import javax.microedition.khronos.opengles.GL10;
         void bk(Canvas cv, Paint q, Path pa, float px, float ppm, int col) { q.setColor(col); q.setStrokeWidth(px / ppm); cv.drawPath(pa, q); }
         void buildSatellite() {
             Thread t = new Thread(new Runnable() { public void run() {
-                try { satWide = satellite(1680, 1200, wideR, false); postInvalidate(); satCore = satellite(1600, 1600, coreR, true); postInvalidate(); }
+                try { satWide = satellite(1820, 1200, wideR, false); postInvalidate(); satCore = satellite(1600, 1600, coreR, true); postInvalidate(); }
                 catch (Throwable e) { android.util.Log.e("HD_MAP", "satellite map failed", e); }
             } }, "map-satellite");
             t.setPriority(Thread.MIN_PRIORITY + 1); t.start();
@@ -353,7 +353,7 @@ import javax.microedition.khronos.opengles.GL10;
             final float hd = pose[2], sH = (float) Math.sin(hd), cH = (float) Math.cos(hd);
             float a, b, cc, d;                 // screen = M * (x, z)
             if (full) { a = -s; b = 0; cc = 0; d = -s; } else { a = -cH * s; b = sH * s; cc = -sH * s; d = -cH * s; }
-            float cxW = wide ? 1045f + panX : full ? 0 : pose[0], czW = full ? (wide ? panZ : 0) : pose[1];   // wide view: centre between the island and Greenland (world x -2900 .. 5000)
+            float cxW = wide ? 1350f + panX : full ? 0 : pose[0], czW = full ? (wide ? panZ : 0) : pose[1];   // wide view: centre between the island and Greenland (world x -2900 .. 5000)
             mv[0] = a; mv[1] = b; mv[2] = cx - (a * cxW + b * czW);
             mv[3] = cc; mv[4] = d; mv[5] = cy - (cc * cxW + d * czW);
             mv[6] = 0; mv[7] = 0; mv[8] = 1; m.setValues(mv);

@@ -108,6 +108,26 @@ static void build(){
     }
 }
 
+// both edges of the mountain road: keep the car out of the hillside, and out of the gaps in the drop-side wall
+static void hillSide(CarState& S, double px, double pz){
+    const Terrain::Track& T = Terrain::TRK; if (!T.on || !Terrain::PEAK.on || T.n < 60) return;
+    const float* P = T.pts.data(); const double lim = Terrain::TRK_W * .5 + .2;
+    double best = 1e18, qx = 0, qz = 0; int at = -1;
+    for (int k = 14; k + 1 < T.n; k++){
+        const double ax = P[k*2], az = P[k*2+1], dx = P[k*2+2] - ax, dz = P[k*2+3] - az;
+        if (std::fabs(ax - px) > 20 || std::fabs(az - pz) > 20) continue;
+        const double f = std::max(0.0, std::min(1.0, ((px - ax) * dx + (pz - az) * dz) / (dx*dx + dz*dz + 1e-9)));
+        const double d = std::hypot(px - ax - dx * f, pz - az - dz * f);
+        if (d < best){ best = d; qx = ax + dx * f; qz = az + dz * f; at = k; }
+    }
+    if (at < 0 || best <= lim || best > lim + 2.5) return;                   // on the road, or already well away from it
+    if (T.clr[at] <= 14.f || T.clr[at+1] <= 14.f) return;                    // junctions stay open
+    if (std::fabs(River::riverSd(px, pz)) < 36 || (Road::gPark[2] > 0.f && std::hypot(px - Terrain::PEAK.x, pz - Terrain::PEAK.z) < Road::gPark[2] + 9.0)) return;
+    const double vx = px - qx, vz = pz - qz;
+    const double ux = -vx / best, uz = -vz / best;                            // back towards the road
+    S.x += ux * (best - lim); S.z += uz * (best - lim); Fence::bounceOff(S, ux, uz, .22, .30);
+}
+
 static void collide(CarState& S){
     const double sH = std::sin(S.heading), cH = std::cos(S.heading); static const double OFS[3] = {-1.5, 0.0, 1.5};
     auto push = [&](double px, double pz, double qx, double qz, double R){
@@ -115,6 +135,7 @@ static void collide(CarState& S){
         const double nx = vx / d, nz = vz / d; S.x += nx * (R - d); S.z += nz * (R - d); Fence::bounceOff(S, nx, nz, .22, .30);
     };
     for (double o : OFS){
+        hillSide(S, S.x + sH * o, S.z + cH * o);
         for (const Seg& w : gWall){
             if (std::fabs(w.ax - S.x) > 20 || std::fabs(w.az - S.z) > 20) continue;
             const double px = S.x + sH * o, pz = S.z + cH * o, dx = w.bx - w.ax, dz = w.bz - w.az;

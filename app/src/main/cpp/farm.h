@@ -19,14 +19,16 @@ static bool siteOk(double px, double pz, double rot){
 }
 static void plan(){
     Terrain::gFields.clear();
-    for (const Road::Curve* cp : Road::all()){
-        const Road::Curve& cv = *cp; const double len = cv.length(); if (len < 160) continue;
-        for (double s = 60.0; s < len - 60.0 && Terrain::gFields.size() < 10; s += 55.0) for (int sd : {1, -1}){
-            const Road::V3 p = cv.getPointAt(s / len), tg = cv.getTangentAt(s / len); const double tl = std::hypot(tg.x, tg.z); if (tl < 1e-6) continue;
-            const double nx = -tg.z / tl * sd, nz = tg.x / tl * sd, off = cv.hw + 26.0, x = p.x + nx * off, z = p.z + nz * off, rot = std::atan2(-nx, -nz);
-            if (Terrain::gFields.size() < 10 && siteOk(x, z, rot)){ Terrain::gFields.push_back({x, z, rot}); break; }
+    const size_t MAXF = 32;                                          // siteOk() keeps fields off roads, water, coast, slopes and each other
+    for (double out : {26.0, 72.0})                                  // roadside row first, then a second row behind it
+        for (const Road::Curve* cp : Road::all()){
+            const Road::Curve& cv = *cp; const double len = cv.length(); if (len < 160) continue;
+            for (double s = 60.0; s < len - 60.0 && Terrain::gFields.size() < MAXF; s += 55.0) for (int sd : {1, -1}){
+                const Road::V3 p = cv.getPointAt(s / len), tg = cv.getTangentAt(s / len); const double tl = std::hypot(tg.x, tg.z); if (tl < 1e-6) continue;
+                const double nx = -tg.z / tl * sd, nz = tg.x / tl * sd, off = cv.hw + out, x = p.x + nx * off, z = p.z + nz * off, rot = std::atan2(-nx, -nz);
+                if (Terrain::gFields.size() < MAXF && siteOk(x, z, rot)) Terrain::gFields.push_back({x, z, rot});
+            }
         }
-    }
 }
 
 struct Frame { double x, z, c, s;
@@ -42,8 +44,17 @@ static void crops(const Frame& F){
             VillageMesh::quad(m, F.at(x - .5f, z0, .05f), F.at(x + .5f, z0, .05f), F.at(x + .5f, z1, .05f), F.at(x - .5f, z1, .05f), {0, 1, 0}, soil, 12);
             for (float side : {-1.f, 1.f})                             // leafy ridge
                 VillageMesh::quad(m, F.at(x + side * .36f, z0, .06f), F.at(x + side * .36f, z1, .06f), F.at(x, z1, h0), F.at(x, z0, h0), {side, 1, 0}, col, gold ? 11 : 12);
-            for (int t = 0; t < 2; t++){ const float tz = z0 + .6f + t * 1.4f + rnd() * .3f, tx = x + (rnd() - .5f) * .3f;   // ears / leaves
-                VillageMesh::tri(m, F.at(tx - .09f, tz, h0 * .6f), F.at(tx + .09f, tz, h0 * .6f), F.at(tx, tz, h0 + .22f), {0, .3f, 1}, col, 0); }
+            if (gold) for (int t = 0; t < 6; t++){                          // wheat: thin leaning stalks, each with a fat ear
+                const float tz = z0 + .5f * t + rnd() * .4f, tx = x + (rnd() - .5f) * .7f, th = h0 + .18f + .22f * rnd(), lx = (rnd() - .5f) * .22f, lz = (rnd() - .5f) * .22f, v = .85f + .3f * rnd();
+                const Col stem = {.70f * v, .55f * v, .18f * v}, ear = {.92f * v, .73f * v, .28f * v};
+                VillageMesh::tri(m, F.at(tx - .025f, tz, h0 * .4f), F.at(tx + .025f, tz, h0 * .4f), F.at(tx + lx, tz + lz, th), {0, .3f, 1}, stem, 0);
+                VillageMesh::quad(m, F.at(tx + lx - .045f, tz + lz, th), F.at(tx + lx, tz + lz, th - .08f), F.at(tx + lx + .045f, tz + lz, th), F.at(tx + lx * 1.2f, tz + lz * 1.2f, th + .14f), {0, .4f, 1}, ear, 0);
+            } else for (int t = 0; t < 4; t++){                             // vegetables: leaf rosettes
+                const float tz = z0 + .75f * t + rnd() * .3f, tx = x + (rnd() - .5f) * .3f, r = .2f + .12f * rnd(), v = .8f + .4f * rnd(), a0 = rnd() * 6.28f;
+                const Col leaf = {.20f * v, .55f * v, .14f * v};
+                for (int k = 0; k < 5; k++){ const float an = a0 + k * 1.2566f, cx = std::cos(an), cz = std::sin(an);
+                    VillageMesh::tri(m, F.at(tx - cz * r * .4f, tz + cx * r * .4f, h0 * .5f), F.at(tx + cz * r * .4f, tz - cx * r * .4f, h0 * .5f), F.at(tx + cx * r, tz + cz * r, h0 + .06f + .1f * rnd()), {cx, 1, cz}, leaf, 0); }
+            }
         }
     }
 }
@@ -265,8 +276,8 @@ static bool winterOk(double x, double z){
 }
 static void winter(){
     gWLast = -1; auto U = [&](double a, double b){ return a + (b - a) * (double)rnd(); };
-    auto spot = [&](double& x, double& z){ for (int t = 0; t < 400; t++){ x = U(4410, 5120); z = U(-470, 470); if (winterOk(x, z)) return true; } return false; };
-    for (int g = 0; g < 16; g++){                                      // copses of bare trees with gorse and a few stones under them
+    auto spot = [&](double& x, double& z){ for (int t = 0; t < 400; t++){ x = U(4410, 5660); z = U(-810, 810); if (winterOk(x, z)) return true; } return false; };
+    for (int g = 0; g < 48; g++){                                      // copses of bare trees with gorse and a few stones under them
         double cx, cz; if (!spot(cx, cz)) continue; const int nt = 4 + (int)(rnd() * 6.f);
         for (int k = 0; k < nt; k++){
             const double x = cx + U(-17, 17), z = cz + U(-17, 17); if (!winterOk(x, z)) continue;
@@ -275,15 +286,15 @@ static void winter(){
                 blob(wmesh((float)sx, 0.f, (float)sz), {(float)sx, (float)Terrain::driveH(sx, sz) + .1f, (float)sz}, 1.f + 1.2f * rnd(), .7f + .5f * rnd(), 1.f + 1.2f * rnd(), {.20f, .21f, .13f}, SNOW_C, .78f);
         }
     }
-    for (int k = 0; k < 90; k++){                                      // lone gorse / heather mounds, snow on top
+    for (int k = 0; k < 270; k++){                                      // lone gorse / heather mounds, snow on top
         double x, z; if (!spot(x, z)) continue; const float s = .8f + 1.1f * rnd();
         blob(wmesh((float)x, 0.f, (float)z), {(float)x, (float)Terrain::driveH(x, z) + .1f, (float)z}, 1.1f * s, .75f * s, 1.1f * s, {.22f, .20f, .13f}, SNOW_C, .72f);
     }
-    for (int k = 0; k < 34; k++){                                      // boulders half buried in drifts
+    for (int k = 0; k < 100; k++){                                      // boulders half buried in drifts
         double x, z; if (!spot(x, z)) continue; const float s = 1.2f + 2.2f * rnd();
         blob(wmesh((float)x, 0.f, (float)z), {(float)x, (float)Terrain::driveH(x, z) - .3f, (float)z}, s * 1.2f, s * .85f, s, {.33f, .33f, .35f}, SNOW_C, .88f);
     }
-    for (int k = 0; k < 260; k++){                                     // dry grass clumps
+    for (int k = 0; k < 780; k++){                                     // dry grass clumps
         double x, z; if (!spot(x, z)) continue;
         tuft(wmesh((float)x, 0.f, (float)z), (float)x, (float)z, .9f + .8f * rnd(), rnd() < .6f ? Col{.55f, .47f, .29f} : Col{.34f, .36f, .25f});
     }

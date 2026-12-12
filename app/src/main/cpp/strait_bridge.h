@@ -314,17 +314,14 @@ void main(){
     const float TS = 0.25; const mat2 RM = mat2(0.8, -0.6, 0.6, 0.8);
     vec4 aA = textureGrad(uAsp, wp.xz * TS, gX * TS, gY * TS);
     vec4 aB = textureGrad(uAsp, RM * wp.xz * (TS * 0.37) + 0.37, RM * gX * (TS * 0.37), RM * gY * (TS * 0.37));
-    float grain = 0.5 + (aA.r - 0.5) * 0.75 + (aB.r - 0.5) * 0.55, crackT = max(aA.g, aB.g);
-    float pat = vn(wp.xz / 56.0), big = vn(wp.xz / 360.0 + 0.31);
+    float grain = 0.5 + (aA.r - 0.5) * 0.75 + (aB.r - 0.5) * 0.55;
     vec2 bumpG = (aA.ba - 0.5) + transpose(RM) * (aB.ba - 0.5) * 0.7;
     float cz = 0.0; if (wp.x > 1560.0 && wp.x < 2860.0){ float u = (wp.x - 1560.0) / 1300.0, sn = sin(3.14159265 * u); cz = 100.0 * sin(6.2831853 * u) * sn * sn; }   // same S curve as curveZ()
     float l = abs(wp.z - cz), dl = min(abs(l - 1.95), min(abs(l - 5.55), abs(l - 9.3)));       // distance to the nearest lane centre
     float wear = exp(-pow((dl - 0.8) / 0.38, 2.0)), oil = exp(-pow(dl / 0.22, 2.0));            // polished wheel tracks + oil drip between them
-    float crack = 1.0 - smoothstep(0.0, 0.025, abs(vn(wp.xz * 1.7) - 0.5)), patch = step(0.955, h21(floor(wp.xz / 6.0)));
-    alb = vC * (0.72 + 0.56 * grain) * (0.93 + 0.14 * pat) * (0.96 + 0.08 * big);          // exposed aggregate, uneven ageing: same recipe as road_shaders.h
-    alb *= 1.0 - 0.28 * crackT * (1.0 - smoothstep(14.0, 60.0, cd));                         // baked hairline cracks
+    alb = vC * (0.72 + 0.56 * grain);          // exposed aggregate, uneven ageing: same recipe as road_shaders.h
     N = normalize(N + vec3(-bumpG.x, 0.0, -bumpG.y) * 0.35 * (1.0 - smoothstep(6.0, 45.0, cd)));   // baked bump: chips catch the sun
-    alb *= mix(1.0, (1.0 - 0.14 * wear - 0.04 * oil) * (1.0 - 0.05 * crack) * (1.0 - 0.03 * patch), near);   // cleaner, newer bridge deck
+    alb *= mix(1.0, (1.0 - 0.14 * wear - 0.04 * oil), near);   // cleaner, newer bridge deck
     gloss = 0.10 + 0.22 * wear * near; shin = 22.0;
   } else if (vC.b > vC.r + 0.015 && vC.r > 0.5){                          // steel / cables / rails: brushed, reflects the sky
     metal = 1.0; gloss = 0.55; shin = 70.0;

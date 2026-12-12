@@ -1011,14 +1011,14 @@ static void buildLake(){
 //  Rendered as one seabed + island mesh (10 m grid, same shader / colours family as the outer ground) and a water surface (the lake water shader).
 //  The seabed blends from the height of the outer ground at x = 2880 down to -9 m over 260 m, so the sea starts right after the old land edge.
 // ====================================================================================================================================================
-static const double GL_W = 770.0, GL_D = 950.0, GL_GAP = 1500.0, GL_EDGE_X = 2880.0;
+static const double GL_W = 1334.0, GL_D = 1645.0, GL_GAP = 1500.0, GL_EDGE_X = 2880.0;
 static const double GL_X0 = GL_EDGE_X + GL_GAP, GL_X1 = GL_X0 + GL_W, GL_Z0 = -GL_D * 0.5, GL_Z1 = GL_D * 0.5;
 static const double SEA_Y = 0.0, SEA_DEPTH = 9.0;
-static const double GL_AX0 = GL_EDGE_X, GL_AX1 = 5500.0, GL_AZ = 1400.0;      // the 10 m seabed / island grid (apron)
+static const double GL_AX0 = GL_EDGE_X, GL_AX1 = 6200.0, GL_AZ = 1400.0;      // the 10 m seabed / island grid (apron)
 // v467: the SEA is not a mesh any more: a thin triangle strip along the new shore (SEA_POLY, x y z) + one small depth texture (SEA_TEX, 8 bit: sqrt(depth / 12 m))
 //  drawn with its own light-weight ocean shader (terrain_render.h). The river and the lake keep their own water.
 static std::vector<float> SEA_POLY; static std::vector<uint8_t> SEA_TEX;
-static const double SEA_TX0 = 600.0, SEA_TX1 = 5600.0, SEA_TZ0 = -3000.0, SEA_TZ1 = 3000.0; static const int SEA_TN = 384;      // area covered by the depth texture
+static const double SEA_TX0 = 600.0, SEA_TX1 = 6400.0, SEA_TZ0 = -3000.0, SEA_TZ1 = 3000.0; static const int SEA_TN = 384;      // area covered by the depth texture
 // metres inside the coast line (> 0 = on the island, < 0 = in the sea): rounded rectangle 590 x 728 with a gently wobbling shore
 static double glInset(double x, double z){
     const double cx = (GL_X0 + GL_X1) * 0.5, R = 110.0;
@@ -1031,6 +1031,7 @@ static double glInset(double x, double z){
 static const double GL_HN[] = {4475,-250, 4460,-310, 4535,-348, 4700,-367, 4850,-352, 4985,-318, 5052,-265, 5030,-220, 4955,-190, 4820,-172, 4670,-145, 4550,-127, 4468,-121};
 static const double GL_HS[] = {4475,170, 4550,178, 4655,148, 4775,118, 4895,65, 5000,17, 5105,-25, 5138,5, 5120,95, 5082,200, 5030,305, 4955,372, 4850,410, 4730,428, 4610,418, 4520,365, 4475,332};
 static double glPolyIn(const double* P, int n, double x, double z){        // metres inside the polygon (0 outside)
+    const double BIG = 1.732; x = GL_X0 + (x - GL_X0) / BIG; z /= BIG;          // island is 3x the area: the marked hill zones grow with it
     bool in = false; double dm = 1e9;
     for (int i = 0, j = n - 1; i < n; j = i++){
         const double ax = P[2*i], az = P[2*i+1], bx = P[2*j], bz = P[2*j+1];
@@ -1038,7 +1039,7 @@ static double glPolyIn(const double* P, int n, double x, double z){        // me
         const double ex = bx - ax, ez = bz - az, l2 = ex*ex + ez*ez, t = l2 > 0 ? std::max(0.0, std::min(1.0, ((x - ax) * ex + (z - az) * ez) / l2)) : 0.0;
         dm = std::min(dm, std::hypot(x - (ax + t * ex), z - (az + t * ez)));
     }
-    return in ? dm : 0.0;
+    return in ? dm * BIG : 0.0;
 }
 static double glHillMask(double x, double z){
     const double a = glPolyIn(GL_HN, (int)(sizeof(GL_HN) / sizeof(double) / 2), x, z), b = glPolyIn(GL_HS, (int)(sizeof(GL_HS) / sizeof(double) / 2), x, z);
@@ -1047,9 +1048,9 @@ static double glHillMask(double x, double z){
 // v475: two mountains flanking the bridge landing on Greenland (like the bridge start on the big island); the road corridor along z = 0 stays flat.
 static double glGateH(double x, double z){
     const double d = glInset(x, z), az = std::fabs(z); if (d <= 0) return 0.0;
-    const double ex = (x - 4610.0) / 230.0, ez = (az - 235.0) / 190.0, r2 = ex*ex + ez*ez; if (r2 >= 1.0) return 0.0;
+    const double ex = (x - 4650.0) / 320.0, ez = (az - 340.0) / 290.0, r2 = ex*ex + ez*ez; if (r2 >= 1.0) return 0.0;
     const double f = (1 - r2) * (1 - r2), rough = 0.75 + 0.55 * fFbm(x / 48 + 17.0, z / 48 - 3.0, 4);
-    return 175.0 * f * rough * sstep(0, 60, d) * sstep(45, 120, az);   // v495: tall mountains (175 m, was 85), wider base so the slopes stay climbable-looking
+    return 120.0 * f * rough * sstep(0, 60, d) * sstep(45, 120, az);   // v495: tall mountains (175 m, was 85), wider base so the slopes stay climbable-looking
 }
 // v476: the island is raised, and the bridge comes down gently over 500 m (max about 7 %) on a natural earth ridge.
 static const double GL_LIFT = 14.0, GL_ROAD_END = 4880.0, GL_ROAD_Y0 = 50.0, GL_ROAD_Y1 = 15.5;
@@ -1058,13 +1059,19 @@ static double glRoadY(double x){
     const double q = u < e ? u*u / (2*e*(1-e)) : (u > 1-e ? 1 - (1-u)*(1-u) / (2*e*(1-e)) : (u - e/2) / (1-e));
     return GL_ROAD_Y0 + (GL_ROAD_Y1 - GL_ROAD_Y0) * q;
 }
+static bool gSnowIsle = false;                           // Settings > Snow island
 static double glandH(double x, double z){                // height of Greenland itself above the sea bed (+ SEA_DEPTH below sea level far out)
     const double d = glInset(x, z);
     if (d <= 0){ const double t = clamp01(-d / 60.0); return -SEA_DEPTH * (1 - (1 - t) * (1 - t)); }       // quick drop to the sea bed
     const double beach = 1.4 * sstep(0, 28, d), k = sstep(30, 160, d) * glHillMask(x, z);
-    const double n = fFbm(x / 170 + 11.0, z / 170 - 7.0, 3);
-    const double hills = k * (std::min(95.0, 100.0 * std::max(0.0, n - 0.32) + 2.2 * (fFbm(x / 62 + 3.0, z / 62 + 9.0, 2) - 0.5) + 0.8));   // v468: same hill height as the main island (~25 m, never above FIELD_MAX)
-    double h = beach + GL_LIFT * sstep(0, 70, d) + std::max(hills, glGateH(x, z));
+    const double n = fFbm(x / 240 + 11.0, z / 240 - 7.0, 3);       // broader hills = natural slopes
+    const double hills = k * (std::min(60.0, 75.0 * std::max(0.0, n - 0.32) + 2.2 * (fFbm(x / 62 + 3.0, z / 62 + 9.0, 2) - 0.5) + 0.8));   // v468: same hill height as the main island (~25 m, never above FIELD_MAX)
+    const double mh = std::max(hills, glGateH(x, z));
+    double h = beach + GL_LIFT * sstep(0, 70, d) + mh;
+    if (gSnowIsle && mh > 0){                             // ridges and gullies on the slopes instead of smooth domes
+        const double rid = 1 - std::fabs(2 * fFbm(x / 55 + 23.0, z / 55 - 31.0, 3) - 1);
+        h += std::min(1.0, mh / 12.0) * (rid * rid - 0.55) * std::min(9.0, 2.0 + 0.2 * mh);
+    }
     const double w = (1 - sstep(18, 85, std::fabs(z))) * (1 - sstep(GL_ROAD_END, GL_ROAD_END + 90, x));      // ground meets the road
     if (w > 0){
         const double under = 0.1 + 3.9 * (1 - sstep(GL_ROAD_END - 130, GL_ROAD_END - 10, x));
@@ -1079,7 +1086,6 @@ static double glApronH(double x, double z){              // seabed + island + th
     const double base = edgeH * (1 - w) + (-SEA_DEPTH) * w;
     return base + (glandH(x, z) + SEA_DEPTH);
 }
-static bool gSnowIsle = false;                           // Settings > Snow island
 static void buildGreenland(GMesh& m){
     const double S = 10.0; const int NX = (int)std::lround((GL_AX1 - GL_AX0) / S), NZ = (int)std::lround(2 * GL_AZ / S), W = NX + 1;
     std::vector<float> H((size_t)W * (NZ + 1));
@@ -1103,8 +1109,10 @@ static void buildGreenland(GMesh& m){
             const double t = 0.91 + 0.12 * drift + 0.05 * (fine - 0.5), hollow = clamp01((0.50 - drift) * 2.4);
             r = (0.91 - 0.08 * hollow) * t; g = (0.93 - 0.05 * hollow) * t; b = 0.99 * t;
             const double bare = std::max(sstep(0.04, 0.15, sl) * (0.55 + 0.6 * fine), sstep(0.66, 0.82, drift + 0.25 * (fine - 0.5))) * sstep(2.0, 12.0, d);
-            if (bare > 0){ const double w = std::min(0.85, bare), k = 0.75 + 0.5 * fine; r += (0.42 * k - r) * w; g += (0.38 * k - g) * w; b += (0.28 * k - b) * w; }
+            if (bare > 0){ const double w = 0.5 * std::min(0.85, bare), k = 0.75 + 0.5 * fine; r += (0.42 * k - r) * w; g += (0.38 * k - g) * w; b += (0.28 * k - b) * w; }
             const double rk = sstep(0.28, 0.45, sl); r += (0.34 - r) * rk; g += (0.33 - g) * rk; b += (0.36 - b) * rk;
+            const double mt = std::max(sstep(0.1, 0.6, glHillMask(x, z)), sstep(2.0, 14.0, glGateH(x, z)));   // hills + mountains: bare rock
+            if (mt > 0){ const double k = 0.72 + 0.34 * fFbm(x / 13 + 4.0, z / 13 - 9.0, 3) + 0.22 * (fine - 0.5) + 0.09 * std::sin(h * 0.8 + 6.0 * drift), w = mt * 0.95 * (0.35 + 0.65 * sstep(0.01, 0.12, sl)) * (1.0 - 0.75 * sstep(0.34, 0.66, fFbm(x / 24 - 6.0, z / 24 + 2.0, 3))); r += (0.43 * k - r) * w; g += (0.41 * k - g) * w; b += (0.40 * k - b) * w; }
             const double ice = 1 - sstep(2.0, 16.0, d); if (ice > 0){ r += (0.66 - r) * ice * 0.7; g += (0.72 - g) * ice * 0.7; b += (0.78 - b) * ice * 0.7; } }
         const float row[9] = {(float)x, (float)h, (float)z, (float)r, (float)g, (float)b, (float)(nx / l), (float)(1 / l), (float)(nz / l)};
         m.v.insert(m.v.end(), row, row + 9);
