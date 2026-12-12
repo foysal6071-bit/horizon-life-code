@@ -121,8 +121,8 @@ void main(){
     tyreWater = smoothstep(0.54 - 0.07 * wheel, 0.61 - 0.07 * wheel, tyrePuddleNoise) * uWet
               * (1.0 - smoothstep(0.0, 0.5, edgeD) * 0.8) * (1.0 - smoothstep(60.0, 220.0, dist) * 0.6);
   }
-  float dryWheel = wheel * (1.0 - tyreWater);
-  alb *= 1.0 - (0.15 + 0.12 * FH) * dryWheel - 0.06 * wheel2;                              // tyre marks only on exposed asphalt
+  float dryWheel = wheel * (1.0 - tyreWater), dryWheel2 = wheel2 * (1.0 - tyreWater);
+  alb *= 1.0 - (0.15 + 0.12 * FH) * dryWheel - 0.06 * dryWheel2;                            // tyre / oil marks only on exposed asphalt
   {   // video look: cool dark-grey tarmac, long thin dark tyre lines running along the road, soft lighter dusty patches
     float tyreL = 0.5, dustP = 0.5; if (!farPix){ tyreL = aFg(vec2(vAux.x / 42.0, u / 0.55) + 0.7, 1.0 / 42.0).r; dustP = aFg(rw / 23.0 + 0.2, 1.0 / 23.0).b; }
     float tl = smoothstep(0.55, 0.78, tyreL) * (1.0 - smoothstep(40.0 * sc, 170.0 * sc, dist)) * jn * (1.0 - tyreWater);
@@ -183,7 +183,7 @@ void main(){
       alb = mix(alb, L2(vec3(0.17, 0.26, 0.08)) * (0.75 + 0.5 * g3), mossBand * 0.80 * (1.0 - smoothstep(20.0 * sc, 70.0 * sc, dist)));
       float tuft = (1.0 - smoothstep(0.02, 0.10, edgeD)) * step(0.80, aTg(rw * 5.1 + 1.7, 5.1).r) * (1.0 - smoothstep(12.0 * sc, 40.0 * sc, dist));   // single grass tufts in cracks right at the edge
       alb = mix(alb, L2(vec3(0.30, 0.42, 0.12)), tuft * 0.85);
-      float oil = smoothstep(0.62, 0.78, f5.g) * wheel * (1.0 - smoothstep(10.0 * sc, 40.0 * sc, dist));   // dark oil drips in the wheel tracks
+      float oil = smoothstep(0.62, 0.78, f5.g) * dryWheel * (1.0 - smoothstep(10.0 * sc, 40.0 * sc, dist));   // oil marks only on exposed asphalt
       alb *= 1.0 - 0.25 * oil;
     }
   }
