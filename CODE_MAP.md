@@ -10,6 +10,18 @@ After edits, line numbers shift: search by name.
   - 48 scaleNow
   - 54 clamp: the photo must always cover the whole circle
   - 67 result: what is inside the circle, 96 x 96
+## app/src/main/java/com/sunny/car/Ctl.java (107 lines)
+- 40 CLASS Ctl
+  - 62 text
+## app/src/main/java/com/sunny/car/DriftView.java (167 lines)
+- 40 CLASS DriftView
+  - 54 setEnabled2
+  - 55 reset
+  - 57 start
+  - 59 tick
+  - 108 tier
+  - 109 al
+  - 110 fmt
 ## app/src/main/java/com/sunny/car/EngineSound.java (167 lines)
 - 40 CLASS EngineSound
   - 43 start
@@ -17,6 +29,8 @@ After edits, line numbers shift: search by name.
   - 46 load
   - 55 run
   - 56 run
+## app/src/main/java/com/sunny/car/IconBtn.java (61 lines)
+- 40 CLASS IconBtn
 ## app/src/main/java/com/sunny/car/LanPlay.java (374 lines)
 - 8 CLASS LanPlay
 - 14 CLASS Player
@@ -90,7 +104,7 @@ After edits, line numbers shift: search by name.
   - 51 streak: ph 0..1 = position of the sweep; outside 0..1 = pause
 ## app/src/main/java/com/sunny/car/LobbyIcon.java (89 lines)
 - 40 CLASS LobbyIcon
-## app/src/main/java/com/sunny/car/MainActivity.java (3028 lines)
+## app/src/main/java/com/sunny/car/MainActivity.java (2168 lines)
 - 41 CLASS MainActivity
 - 66 nInit
 - 67 nInitLobby: start-up: only the car + showroom (the lobby is ready in a m
@@ -172,165 +186,159 @@ After edits, line numbers shift: search by name.
 - 474 dp
 - 476 addCtl
 - 486 addShift
-- 495 CLASS ShiftBtn
-- 514 telemetryText
-- 520 addTop
-- 525 layoutTop: the round buttons sit right of the minimap (or at the corner
-- 536 CLASS Ctl
-  - 558 text
-- 605 CLASS IconBtn
-- 631 CLASS DriftView
-  - 645 setEnabled2
-  - 646 reset
-  - 648 start
-  - 650 tick
-  - 699 tier
-  - 700 al
-  - 701 fmt
-- 765 CLASS StraightHud
-  - 777 hpX
-  - 790 slX
-  - 795 cx
-  - 796 rel: 0 .. PERIOD: metres since the last zone start
-  - 798 tick
-  - 817 text
-- 862 CLASS SpeedView
-  - 868 disp
-  - 869 set
-- 920 CLASS BoolCb
-- 921 CLASS IntCb
-- 922 CLASS FloatCb
-- 923 CLASS Fmt
-- 928 applyTod
-- 937 showCamLabel
-- 950 applyCam
-- 955 gf
-- 956 gi
-- 957 gb
-- 958 pf
-- 959 pi
-- 960 pb
-- 980 dynRes
-- 994 autoStart
-- 997 autoApply
-- 1020 applyAll
-- 1022 applyRes
-- 1035 presetPrefs
-- 1046 recommendQuality
-- 1062 applyGfx: first start: pick the preset for this phone
-- 1065 applySound
-- 1066 applyHud
-- 1083 applyDrive
-- 1089 applyControl
-- 1095 setWheelMode: controls switch: buttons <-> steering wheel
-- 1102 CLASS Toggle
-- 1117 CLASS Slider
-- 1143 tv
-- 1147 pill
-- 1150 divider
-- 1152 addRow
-- 1161 toggle
-- 1164 slider
-- 1170 seg
-- 1180 styleSeg
-- 1188 section
-- 1193 buildTab
-- 1287 resetSettings: only the settings: profile, coins, paint and stats are kept
-- 1292 openSettings
-- 1355 closeSettings
-- 1369 CLASS MiniMapView
-  - 1389 clampPan
-  - 1396 zoomBig
-  - 1404 stopFling
-  - 1442 bbY
-  - 1443 btnHit
-  - 1444 mapBtn
-  - 1451 roundBtn
-  - 1461 xbX
-  - 1462 xbY
-  - 1463 xHit
-  - 1464 closeMap
-  - 1467 pinCard
-  - 1499 pinAt
-  - 1507 pinTap
-  - 1510 drawPin
-  - 1522 applySize
-  - 1561 satellite
-  - 1569 bakeRoads
-  - 1586 bk
-  - 1587 buildSatellite
-  - 1594 saveMarks: v566: pins are kept when the game is closed
-  - 1597 loadMarks
-  - 1600 load
-  - 1622 tick
-  - 1629 line
-  - 1632 dots
-  - 1637 label
-  - 1647 legend
-- 1791 loadSky
-- 1815 buildLoading
-- 1888 popIn: fade the whole layer in, and let its card grow from 90% to 1
-- 1896 popOut: shrink a little + fade, then remove (a second tap while clos
-- 1905 animateBar: XP bar grows from empty to its value
-- 1913 lobbyPanel
-- 1924 mapOk: maps that can be driven: 0, 1 and 4 (Low Poly Racing)
-- 1925 mapChipText
-- 1926 lobbyText
-- 1929 paintDot
-- 1934 lobbyMaps
-- 1990 netIsBluetooth: true when the only local link is Bluetooth tethering
-- 1997 localWifiIp
-- 2008 ensureAvatarLoaded
-- 2020 peerAvatar
-- 2027 pickAvatar
-- 2035 setAvatarFrom
-- 2049 showCropper
-- 2063 saveAvatar
-- 2073 clearAvatar
-- 2077 refreshAvatars
-- 2082 lobbyProfile
-- 2145 roomPut
-- 2147 CLASS RoomBtn
-  - 2163 style
-  - 2170 stylePrimary
-  - 2171 styleGreen
-  - 2172 styleChip
-  - 2173 styleMuted
-- 2176 panelOpen
-- 2177 panelShow
-- 2183 roomSide: player list opens beside the card
-- 2184 roomOval
-- 2189 lobbyRoom
-- 2336 toast
-- 2339 voiceInit
-- 2340 toggleMic
-- 2347 toggleSpk
-- 2353 voiceBtns
-- 2359 hudVoiceBtn
-- 2363 hudVoice
-- 2369 playerName
-- 2373 askName
-- 2443 cleanName
-- 2444 goOnline
-- 2458 bindSock: off the UI thread (it used to freeze the lobby while the rec
-- 2467 lanHints: read the Wi-Fi / hotspot addresses from Android itself and g
-- 2482 bindLanNet
-- 2499 goOffline
-- 2552 inviteFriend
-- 2560 watchLobby
-- 2584 startNetHud
-- 2645 ord
-- 2646 raceTime
-- 2647 raceHud
-- 2659 lobbyCar
-- 2744 lobbyInfo: small info card for Garage / Stats / Achievements / Shop
-- 2760 lobbyPaint
-- 2815 lobbyWing
-- 2841 showGarage
-- 2991 restartApp
-- 2999 keyBit
+- 497 telemetryText
+- 503 addTop
+- 508 layoutTop: the round buttons sit right of the minimap (or at the corner
+- 546 CLASS BoolCb
+- 547 CLASS IntCb
+- 548 CLASS FloatCb
+- 549 CLASS Fmt
+- 554 applyTod
+- 563 showCamLabel
+- 576 applyCam
+- 581 gf
+- 582 gi
+- 583 gb
+- 584 pf
+- 585 pi
+- 586 pb
+- 606 dynRes
+- 620 autoStart
+- 623 autoApply
+- 646 applyAll
+- 648 applyRes
+- 661 presetPrefs
+- 672 recommendQuality
+- 688 applyGfx: first start: pick the preset for this phone
+- 691 applySound
+- 692 applyHud
+- 709 applyDrive
+- 715 applyControl
+- 721 setWheelMode: controls switch: buttons <-> steering wheel
+- 731 tv
+- 735 pill
+- 738 divider
+- 740 addRow
+- 749 toggle
+- 752 slider
+- 758 seg
+- 768 styleSeg
+- 776 section
+- 781 buildTab
+- 875 resetSettings: only the settings: profile, coins, paint and stats are kept
+- 880 openSettings
+- 943 closeSettings
+- 959 loadSky
+- 983 buildLoading
+- 1056 popIn: fade the whole layer in, and let its card grow from 90% to 1
+- 1064 popOut: shrink a little + fade, then remove (a second tap while clos
+- 1073 animateBar: XP bar grows from empty to its value
+- 1081 lobbyPanel
+- 1092 mapOk: maps that can be driven: 0, 1 and 4 (Low Poly Racing)
+- 1093 mapChipText
+- 1094 lobbyText
+- 1097 paintDot
+- 1102 lobbyMaps
+- 1158 netIsBluetooth: true when the only local link is Bluetooth tethering
+- 1165 localWifiIp
+- 1176 ensureAvatarLoaded
+- 1188 peerAvatar
+- 1195 pickAvatar
+- 1203 setAvatarFrom
+- 1217 showCropper
+- 1231 saveAvatar
+- 1241 clearAvatar
+- 1245 refreshAvatars
+- 1250 lobbyProfile
+- 1313 roomPut
+- 1316 panelOpen
+- 1317 panelShow
+- 1323 roomSide: player list opens beside the card
+- 1324 roomOval
+- 1329 lobbyRoom
+- 1476 toast
+- 1479 voiceInit
+- 1480 toggleMic
+- 1487 toggleSpk
+- 1493 voiceBtns
+- 1499 hudVoiceBtn
+- 1503 hudVoice
+- 1509 playerName
+- 1513 askName
+- 1583 cleanName
+- 1584 goOnline
+- 1598 bindSock: off the UI thread (it used to freeze the lobby while the rec
+- 1607 lanHints: read the Wi-Fi / hotspot addresses from Android itself and g
+- 1622 bindLanNet
+- 1639 goOffline
+- 1692 inviteFriend
+- 1700 watchLobby
+- 1724 startNetHud
+- 1785 ord
+- 1786 raceTime
+- 1787 raceHud
+- 1799 lobbyCar
+- 1884 lobbyInfo: small info card for Garage / Stats / Achievements / Shop
+- 1900 lobbyPaint
+- 1955 lobbyWing
+- 1981 showGarage
+- 2131 restartApp
+- 2139 keyBit
+## app/src/main/java/com/sunny/car/MiniMapView.java (460 lines)
+- 40 CLASS MiniMapView
+  - 60 clampPan
+  - 67 zoomBig
+  - 75 stopFling
+  - 113 bbY
+  - 114 btnHit
+  - 115 mapBtn
+  - 122 roundBtn
+  - 132 xbX
+  - 133 xbY
+  - 134 xHit
+  - 135 closeMap
+  - 138 pinCard
+  - 170 pinAt
+  - 178 pinTap
+  - 181 drawPin
+  - 193 applySize
+  - 232 satellite
+  - 240 bakeRoads
+  - 257 bk
+  - 258 buildSatellite
+  - 265 saveMarks: v566: pins are kept when the game is closed
+  - 268 loadMarks
+  - 271 load
+  - 293 tick
+  - 300 line
+  - 303 dots
+  - 308 label
+  - 318 legend
 ## app/src/main/java/com/sunny/car/PlayBtn.java (77 lines)
 - 40 CLASS PlayBtn
+## app/src/main/java/com/sunny/car/RoomBtn.java (68 lines)
+- 40 CLASS RoomBtn
+  - 56 style
+  - 63 stylePrimary
+  - 64 styleGreen
+  - 65 styleChip
+  - 66 styleMuted
+## app/src/main/java/com/sunny/car/ShiftBtn.java (57 lines)
+- 40 CLASS ShiftBtn
+## app/src/main/java/com/sunny/car/Slider.java (64 lines)
+- 40 CLASS Slider
+## app/src/main/java/com/sunny/car/SpeedView.java (87 lines)
+- 40 CLASS SpeedView
+  - 46 disp
+  - 47 set
+## app/src/main/java/com/sunny/car/StraightHud.java (135 lines)
+- 40 CLASS StraightHud
+  - 52 hpX
+  - 65 slX
+  - 70 cx
+  - 71 rel: 0 .. PERIOD: metres since the last zone start
+  - 73 tick
+  - 92 text
 ## app/src/main/java/com/sunny/car/SvgIcon.java (113 lines)
 - 40 CLASS SvgIcon
   - 57 draw
@@ -339,6 +347,8 @@ After edits, line numbers shift: search by name.
   - 100 arc
 ## app/src/main/java/com/sunny/car/SvgView.java (45 lines)
 - 40 CLASS SvgView
+## app/src/main/java/com/sunny/car/Toggle.java (54 lines)
+- 40 CLASS Toggle
 ## app/src/main/java/com/sunny/car/VoiceChat.java (126 lines)
 - 17 CLASS VoiceChat
 - 32 enc
