@@ -237,8 +237,7 @@ static void draw(const float* VP, const float* eye){
     glUniform3f(uR_Pk, Road::gPark[0], Road::gPark[1], Road::gPark[2]);
     glUniform2f(uR_Jn, 0.f, 0.f); glUniform1f(uR_EndR, 0.f); glUniform1f(uR_EndL, 0.f); glUniform1f(uR_Lite, Quality::flat ? -1.f : (float)lv); glUniform1f(uR_Old, 0.f);
     glUniform1i(uR_PzN, 0);                                                               // bridge decks / hill road: no puddles
-    { float rp[WaterFx::MAXR * 4]; for (int i = 0; i < WaterFx::N; i++){ const WaterFx::Rip& q = WaterFx::R[i]; rp[i*4] = q.x; rp[i*4+1] = q.z; rp[i*4+2] = q.age; rp[i*4+3] = q.amp; }
-      glUniform1i(uR_RpN, WaterFx::N); if (WaterFx::N) glUniform4fv(uR_Rp, WaterFx::N, rp); }
+    glUniform1i(uR_RpN, 0);   // no tyre-made rings / pressure marks on standing road water; rain ripples and tyre spray remain
     glPolygonOffset(-4.f, -9.f); drawMesh(gRoad);
     glUniform1f(uR_Old, 2.f); glPolygonOffset(-4.f, -9.f); drawMesh(gTrk); glUniform1f(uR_Old, 0.f);   // v439: hill road = old, weathered asphalt (uOld = 2: no cherry petals)
     glPolygonOffset(-9.f, -21.f);                                                         // every road of the web: paint stops 9 m before each end (= the junction mouths)
