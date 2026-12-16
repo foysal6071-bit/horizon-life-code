@@ -1,38 +1,91 @@
 name: build
+
 on:
   push:
-    branches: [main]
+    branches:
+      - main
+  workflow_dispatch:
+
 permissions:
   contents: write
+
+# Keep every commit's APK build; do not cancel an older queued build.
+concurrency:
+  group: horizon-life-apk-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 45
+
     steps:
-      - uses: actions/checkout@v4
-      - name: Unzip
+      - name: Checkout source
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      # Some updates are uploaded as ZIP files. Unpack them before compiling.
+      - name: Unpack uploaded project ZIPs
+        shell: bash
         run: |
           shopt -s nullglob
           zips=(*.zip)
-          if [ ${#zips[@]} -gt 0 ]; then
-            for z in "${zips[@]}"; do unzip -o "$z" -x '.github/*'; rm "$z"; done
-            git config user.name bot
-            git config user.email bot@users.noreply.github.com
+          if (( ${#zips[@]} > 0 )); then
+            for z in "${zips[@]}"; do
+              unzip -o "$z" -x '.github/*'
+              rm "$z"
+            done
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git add -A
-            git commit -m "Unzip"
-            git push
+            if ! git diff --cached --quiet; then
+              git commit -m "Unpack uploaded project ZIPs"
+              git push origin HEAD:${GITHUB_REF_NAME}
+            fi
           fi
-      - uses: actions/setup-java@v4
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: 17
-      - uses: gradle/actions/setup-gradle@v4
+          java-version: '17'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.7'
-      - name: Build
-        if: hashFiles('settings.gradle') != ''
-        run: gradle assembleDebug --no-daemon
-      - uses: actions/upload-artifact@v4
-        if: hashFiles('settings.gradle') != ''
+
+      - name: Build signed release APK
+        run: gradle --no-daemon --stacktrace assembleRelease
+
+      - name: Verify APK exists
+        shell: bash
+        run: |
+          mkdir -p release-apk
+          find app/build/outputs/apk/release -maxdepth 1 -type f -name '*.apk' -print -exec cp {} release-apk/ \;
+          test -n "$(find release-apk -maxdepth 1 -type f -name '*.apk' -print -quit)" || {
+            echo "ERROR: Release APK was not generated."
+            exit 1
+          }
+
+      - name: Upload APK as workflow artifact
+        uses: actions/upload-artifact@v4
         with:
-          name: apk
-          path: app/build/outputs/apk/debug/*.apk
+          name: Horizon-Life-APK-${{ github.run_number }}
+          path: release-apk/*.apk
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Publish a GitHub Release for this build
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: apk-build-${{ github.run_number }}-${{ github.run_attempt }}
+          name: Horizon Life APK Build #${{ github.run_number }}
+          body: |
+            Automatically generated signed APK.
+            Source commit: ${{ github.sha }}
+            Workflow run: ${{ github.run_number }}
+          files: release-apk/*.apk
+          fail_on_unmatched_files: true
+          make_latest: true
